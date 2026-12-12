@@ -112,13 +112,13 @@ function BrowseListings() {
       <div className="mb-6">
         <form onSubmit={handleSearch} className="flex gap-3">
           <div className="relative flex-1">
-            <Search className="h-5 w-5 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
+            <Search className="h-5 w-5 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2 dark:text-gray-500" />
             <input
               type="text"
               value={filters.search}
               onChange={(e) => handleFilterChange('search', e.target.value)}
               placeholder="Search resources..."
-              className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100 dark:placeholder-gray-400"
             />
           </div>
           <button
@@ -127,7 +127,7 @@ function BrowseListings() {
             className={`flex items-center gap-2 px-4 py-3 border rounded-xl font-medium transition-colors ${
               showFilters || activeFilterCount > 0
                 ? 'bg-primary-600 text-white border-primary-600'
-                : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                : 'border-gray-300 text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700'
             }`}
           >
             <SlidersHorizontal className="h-5 w-5" />
@@ -143,9 +143,9 @@ function BrowseListings() {
 
       {/* Filters Panel */}
       {showFilters && (
-        <div className="bg-white border border-gray-200 rounded-xl p-6 mb-6 shadow-sm">
+        <div className="bg-white border border-gray-200 rounded-xl p-6 mb-6 shadow-sm dark:bg-gray-800 dark:border-gray-700">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-semibold text-gray-900">Filters</h3>
+            <h3 className="font-semibold text-gray-900 dark:text-gray-100">Filters</h3>
             <button onClick={clearFilters} className="text-sm text-primary-600 hover:text-primary-700">
               Clear all
             </button>
@@ -153,11 +153,11 @@ function BrowseListings() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Type</label>
               <select
                 value={filters.type}
                 onChange={(e) => handleFilterChange('type', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
               >
                 <option value="">All types</option>
                 {LISTING_TYPES.map(t => (
@@ -167,11 +167,11 @@ function BrowseListings() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Condition</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Condition</label>
               <select
                 value={filters.condition}
                 onChange={(e) => handleFilterChange('condition', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
               >
                 <option value="">Any condition</option>
                 {CONDITIONS.map(c => (
@@ -181,11 +181,11 @@ function BrowseListings() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Domain</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Domain</label>
               <select
                 value={filters.domain}
                 onChange={(e) => handleFilterChange('domain', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
               >
                 <option value="">Any domain</option>
                 {domains.map(d => (
@@ -195,21 +195,21 @@ function BrowseListings() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Price Range</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Price Range</label>
               <div className="flex gap-2">
                 <input
                   type="number"
                   value={filters.minPrice}
                   onChange={(e) => handleFilterChange('minPrice', e.target.value)}
                   placeholder="Min"
-                  className="w-1/2 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                  className="w-1/2 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
                 />
                 <input
                   type="number"
                   value={filters.maxPrice}
                   onChange={(e) => handleFilterChange('maxPrice', e.target.value)}
                   placeholder="Max"
-                  className="w-1/2 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500"
+                  className="w-1/2 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
                 />
               </div>
             </div>
@@ -249,7 +249,7 @@ function BrowseListings() {
 
       {/* Results Header */}
       <div className="flex items-center justify-between mb-6">
-        <p className="text-gray-600">
+        <p className="text-gray-600 dark:text-gray-300">
           {pagination.total} {pagination.total === 1 ? 'listing' : 'listings'} found
         </p>
         <select
@@ -259,7 +259,7 @@ function BrowseListings() {
             params.set('sort', e.target.value)
             setSearchParams(params)
           }}
-          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500"
+          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary-500 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
         >
           <option value="-createdAt">Newest first</option>
           <option value="createdAt">Oldest first</option>
@@ -273,11 +273,11 @@ function BrowseListings() {
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3, 4, 5, 6].map(i => (
-            <div key={i} className="bg-white border border-gray-100 rounded-xl overflow-hidden animate-pulse">
-              <div className="h-48 bg-gray-200"></div>
+            <div key={i} className="bg-white border border-gray-100 rounded-xl overflow-hidden animate-pulse dark:bg-gray-800 dark:border-gray-700">
+              <div className="h-48 bg-gray-200 dark:bg-gray-700"></div>
               <div className="p-4 space-y-3">
-                <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-                <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+                <div className="h-4 bg-gray-200 rounded w-3/4 dark:bg-gray-700" />
+                <div className="h-4 bg-gray-200 rounded w-1/2 dark:bg-gray-700" />
               </div>
             </div>
           ))}
@@ -300,7 +300,7 @@ function BrowseListings() {
                   className={`w-10 h-10 rounded-lg font-medium transition-colors ${
                     page === Number(pagination.currentPage)
                       ? 'bg-primary-600 text-white'
-                      : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
+                      : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 dark:bg-gray-800 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700'
                   }`}
                 >
                   {page}
@@ -311,9 +311,9 @@ function BrowseListings() {
         </>
       ) : (
         <div className="text-center py-16">
-          <Search className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">No listings found</h3>
-          <p className="text-gray-500">Try adjusting your filters or search terms</p>
+          <Search className="h-16 w-16 text-gray-300 mx-auto mb-4 dark:text-gray-600" />
+          <h3 className="text-xl font-semibold text-gray-900 mb-2 dark:text-gray-100">No listings found</h3>
+          <p className="text-gray-500 dark:text-gray-400">Try adjusting your filters or search terms</p>
         </div>
       )}
     </div>

@@ -12,7 +12,7 @@ function RequestCard({ request }) {
   return (
     <Link
       to={`/request/${request._id}`}
-      className="bg-white border border-gray-100 rounded-xl p-5 hover:shadow-md transition-all duration-200 block"
+      className="bg-white border border-gray-100 rounded-xl p-5 hover:shadow-md transition-all duration-200 block dark:bg-gray-800 dark:border-gray-700"
     >
       <div className="flex items-start justify-between mb-3">
         <div className="flex gap-2">
@@ -25,13 +25,13 @@ function RequestCard({ request }) {
         </div>
       </div>
 
-      <h3 className="font-semibold text-gray-900 mb-2">{request.title}</h3>
+      <h3 className="font-semibold text-gray-900 mb-2 dark:text-gray-100">{request.title}</h3>
 
       {request.description && (
-        <p className="text-sm text-gray-500 line-clamp-2 mb-3">{request.description}</p>
+        <p className="text-sm text-gray-500 line-clamp-2 mb-3 dark:text-gray-400">{request.description}</p>
       )}
 
-      <div className="flex flex-wrap gap-3 text-xs text-gray-500 mb-3">
+      <div className="flex flex-wrap gap-3 text-xs text-gray-500 mb-3 dark:text-gray-400">
         {request.requiredDate && (
           <span className="flex items-center gap-1">
             <Calendar className="h-3.5 w-3.5" />
@@ -51,7 +51,7 @@ function RequestCard({ request }) {
         ))}
       </div>
 
-      <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+      <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-700">
         <div className="flex items-center gap-2">
           <div className="w-6 h-6 rounded-full bg-primary-100 flex items-center justify-center">
             {request.requester?.avatar ? (
@@ -62,13 +62,13 @@ function RequestCard({ request }) {
               </span>
             )}
           </div>
-          <span className="text-xs text-gray-600 flex items-center gap-1">
+          <span className="text-xs text-gray-600 flex items-center gap-1 dark:text-gray-400">
             {request.requester?.name}
             {request.requester?.verified && <BadgeCheck className="h-3 w-3 text-primary-500" />}
           </span>
         </div>
 
-        <span className="text-xs text-gray-400">
+        <span className="text-xs text-gray-400 dark:text-gray-500">
           {formatDate(request.createdAt)}
         </span>
       </div>

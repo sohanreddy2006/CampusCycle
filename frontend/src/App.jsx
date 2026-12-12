@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider } from './context/AuthContext'
+import { ThemeProvider, useTheme } from './context/ThemeContext'
 import { SocketProvider } from './context/SocketContext'
 import Navbar from './components/layout/Navbar'
 import Register from './pages/Register'
@@ -17,16 +18,31 @@ import RequestDetail from './pages/RequestDetail'
 import Notifications from './pages/Notifications'
 import Messages from './pages/Messages'
 
+function ThemedToaster() {
+  const { theme } = useTheme()
+  return (
+    <Toaster
+      position="top-right"
+      toastOptions={
+        theme === 'dark'
+          ? { style: { background: '#1f2937', color: '#f3f4f6', border: '1px solid #374151' } }
+          : undefined
+      }
+    />
+  )
+}
+
 function App() {
   return (
     <Router>
       <AuthProvider>
-        <SocketProvider>
-          <Toaster position="top-right" />
-          <div className="min-h-screen bg-gray-50">
-            <Navbar />
-            <main>
-              <Routes>
+        <ThemeProvider>
+          <SocketProvider>
+            <ThemedToaster />
+            <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+              <Navbar />
+              <main>
+                <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/login" element={<Login />} />
@@ -43,7 +59,8 @@ function App() {
               </Routes>
             </main>
           </div>
-        </SocketProvider>
+          </SocketProvider>
+        </ThemeProvider>
       </AuthProvider>
     </Router>
   )

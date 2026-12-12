@@ -57,13 +57,13 @@ function ProfileTabs({ userId }) {
         <Link
           key={listing._id}
           to={`/listing/${listing._id}`}
-          className="bg-white border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition-shadow"
+          className="bg-white border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition-shadow dark:bg-gray-800 dark:border-gray-700"
         >
-          <div className="h-40 bg-gray-100">
+          <div className="h-40 bg-gray-100 dark:bg-gray-700">
             {listing.photos?.[0] ? (
               <img src={listing.photos[0]} alt={listing.title} className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-400">
+              <div className="w-full h-full flex items-center justify-center text-gray-400 dark:text-gray-500">
                 <Package className="h-12 w-12" />
               </div>
             )}
@@ -82,8 +82,8 @@ function ProfileTabs({ userId }) {
                 {listing.status.charAt(0).toUpperCase() + listing.status.slice(1)}
               </span>
             </div>
-            <h3 className="font-medium text-gray-900 truncate">{listing.title}</h3>
-            <p className="text-sm text-gray-500 mt-1">
+            <h3 className="font-medium text-gray-900 truncate dark:text-gray-100">{listing.title}</h3>
+            <p className="text-sm text-gray-500 mt-1 dark:text-gray-400">
               {listing.type === 'donate' ? 'Free' : `$${listing.price}`}
             </p>
           </div>
@@ -98,20 +98,20 @@ function ProfileTabs({ userId }) {
         <Link
           key={listing._id}
           to={`/listing/${listing._id}`}
-          className="bg-white border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition-shadow"
+          className="bg-white border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition-shadow dark:bg-gray-800 dark:border-gray-700"
         >
-          <div className="h-40 bg-gray-100">
+          <div className="h-40 bg-gray-100 dark:bg-gray-700">
             {listing.photos?.[0] ? (
               <img src={listing.photos[0]} alt={listing.title} className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-400">
+              <div className="w-full h-full flex items-center justify-center text-gray-400 dark:text-gray-500">
                 <Package className="h-12 w-12" />
               </div>
             )}
           </div>
           <div className="p-4">
-            <h3 className="font-medium text-gray-900 truncate">{listing.title}</h3>
-            <p className="text-sm text-gray-500">
+            <h3 className="font-medium text-gray-900 truncate dark:text-gray-100">{listing.title}</h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               {listing.type === 'donate' ? 'Free' : `$${listing.price}`}
             </p>
           </div>
@@ -126,14 +126,14 @@ function ProfileTabs({ userId }) {
         <Link
           key={tag._id}
           to={`/tag/${tag.slug}`}
-          className="bg-white border border-gray-100 rounded-xl p-4 hover:shadow-md transition-shadow flex items-center gap-3"
+          className="bg-white border border-gray-100 rounded-xl p-4 hover:shadow-md transition-shadow flex items-center gap-3 dark:bg-gray-800 dark:border-gray-700"
         >
           <div className="w-10 h-10 bg-primary-100 text-primary-600 rounded-lg flex items-center justify-center">
             <Tag className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="font-medium text-gray-900">#{tag.name}</h3>
-            <p className="text-sm text-gray-500">{tag.count} listings</p>
+            <h3 className="font-medium text-gray-900 dark:text-gray-100">#{tag.name}</h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{tag.count} listings</p>
           </div>
         </Link>
       ))}
@@ -143,19 +143,19 @@ function ProfileTabs({ userId }) {
   const renderHistory = () => (
     <div className="space-y-3">
       {history.map((listing) => (
-        <div key={listing._id} className="bg-white border border-gray-100 rounded-xl p-4 flex items-center gap-4">
-          <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+        <div key={listing._id} className="bg-white border border-gray-100 rounded-xl p-4 flex items-center gap-4 dark:bg-gray-800 dark:border-gray-700">
+          <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0 dark:bg-gray-700">
             {listing.photos?.[0] ? (
               <img src={listing.photos[0]} alt={listing.title} className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-400">
+              <div className="w-full h-full flex items-center justify-center text-gray-400 dark:text-gray-500">
                 <Package className="h-6 w-6" />
               </div>
             )}
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-medium text-gray-900 truncate">{listing.title}</h3>
-            <p className="text-sm text-gray-500">
+            <h3 className="font-medium text-gray-900 truncate dark:text-gray-100">{listing.title}</h3>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
               {listing.type.charAt(0).toUpperCase() + listing.type.slice(1)} • {formatDate(listing.updatedAt)}
             </p>
           </div>
@@ -169,8 +169,8 @@ function ProfileTabs({ userId }) {
 
   const renderEmpty = (message) => (
     <div className="text-center py-12">
-      <Package className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-      <p className="text-gray-500">{message}</p>
+      <Package className="h-12 w-12 text-gray-300 mx-auto mb-4 dark:text-gray-600" />
+      <p className="text-gray-500 dark:text-gray-400">{message}</p>
     </div>
   )
 
@@ -179,7 +179,7 @@ function ProfileTabs({ userId }) {
       return (
         <div className="text-center py-12">
           <div className="animate-spin h-8 w-8 border-4 border-primary-600 border-t-transparent rounded-full mx-auto"></div>
-          <p className="text-gray-500 mt-4">Loading...</p>
+          <p className="text-gray-500 mt-4 dark:text-gray-400">Loading...</p>
         </div>
       )
     }
@@ -200,7 +200,7 @@ function ProfileTabs({ userId }) {
 
   return (
     <div>
-      <div className="border-b border-gray-200 mb-6">
+      <div className="border-b border-gray-200 mb-6 dark:border-gray-700">
         <nav className="flex gap-6 overflow-x-auto">
           {tabs.map((tab) => (
             <button
@@ -209,7 +209,7 @@ function ProfileTabs({ userId }) {
               className={`flex items-center gap-2 pb-4 border-b-2 font-medium text-sm whitespace-nowrap transition-colors ${
                 activeTab === tab.id
                   ? 'border-primary-600 text-primary-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
               }`}
             >
               <tab.icon className="h-4 w-4" />

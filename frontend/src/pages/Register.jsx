@@ -86,17 +86,17 @@ function Register() {
         <div className="text-center">
           <Link to="/" className="inline-flex items-center gap-2 mb-6">
             <Recycle className="h-12 w-12 text-campus-green" />
-            <span className="text-3xl font-bold text-gray-900">CampusCycle</span>
+            <span className="text-3xl font-bold text-gray-900 dark:text-gray-100">CampusCycle</span>
           </Link>
-          <h2 className="text-2xl font-bold text-gray-900">Create your account</h2>
-          <p className="mt-2 text-sm text-gray-600">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Create your account</h2>
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
             Join your campus resource-sharing community
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-6">
           {errors.submit && (
-            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg flex items-center gap-2">
+            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg flex items-center gap-2 dark:bg-red-900/30 dark:border-red-800 dark:text-red-400">
               <TriangleAlert className="h-5 w-5 flex-shrink-0" />
               <span className="text-sm">{errors.submit}</span>
             </div>
@@ -104,12 +104,12 @@ function Register() {
 
           <div className="space-y-4">
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">
                 Full Name
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <User className="h-5 w-5 text-gray-400" />
+                  <User className="h-5 w-5 text-gray-400 dark:text-gray-500" />
                 </div>
                 <input
                   id="name"
@@ -119,23 +119,23 @@ function Register() {
                   value={formData.name}
                   onChange={handleChange}
                   className={`block w-full pl-10 pr-3 py-3 border ${
-                    errors.name ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-primary-500 focus:border-primary-500'
-                  } rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2`}
+                    errors.name ? 'border-red-300 focus:ring-red-500 focus:border-red-500 dark:border-red-800' : 'border-gray-300 focus:ring-primary-500 focus:border-primary-500 dark:border-gray-600'
+                  } rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 dark:bg-gray-700 dark:text-gray-100`}
                   placeholder="Enter your full name"
                 />
               </div>
               {errors.name && (
-                <p className="mt-1 text-sm text-red-600">{errors.name}</p>
+                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.name}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">
                 University Email
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-gray-400" />
+                  <Mail className="h-5 w-5 text-gray-400 dark:text-gray-500" />
                 </div>
                 <input
                   id="email"
@@ -145,24 +145,24 @@ function Register() {
                   value={formData.email}
                   onChange={handleChange}
                   className={`block w-full pl-10 pr-3 py-3 border ${
-                    errors.email ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-primary-500 focus:border-primary-500'
-                  } rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2`}
+                    errors.email ? 'border-red-300 focus:ring-red-500 focus:border-red-500 dark:border-red-800' : 'border-gray-300 focus:ring-primary-500 focus:border-primary-500 dark:border-gray-600'
+                  } rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 dark:bg-gray-700 dark:text-gray-100`}
                   placeholder="24eg105p24@anurag.edu.in"
                 />
               </div>
               {errors.email && (
-                <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.email}</p>
               )}
-              <p className="mt-1 text-xs text-gray-500">Use your Anurag University email address</p>
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Use your Anurag University email address</p>
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">
                 Password
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-400" />
+                  <Lock className="h-5 w-5 text-gray-400 dark:text-gray-500" />
                 </div>
                 <input
                   id="password"
@@ -172,24 +172,24 @@ function Register() {
                   value={formData.password}
                   onChange={handleChange}
                   className={`block w-full pl-10 pr-3 py-3 border ${
-                    errors.password ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-primary-500 focus:border-primary-500'
-                  } rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2`}
+                    errors.password ? 'border-red-300 focus:ring-red-500 focus:border-red-500 dark:border-red-800' : 'border-gray-300 focus:ring-primary-500 focus:border-primary-500 dark:border-gray-600'
+                  } rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 dark:bg-gray-700 dark:text-gray-100`}
                   placeholder="Create a password"
                 />
               </div>
               {errors.password && (
-                <p className="mt-1 text-sm text-red-600">{errors.password}</p>
+                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.password}</p>
               )}
-              <p className="mt-1 text-xs text-gray-500">Minimum 6 characters</p>
+              <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Minimum 6 characters</p>
             </div>
 
             <div>
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">
                 Confirm Password
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-400" />
+                  <Lock className="h-5 w-5 text-gray-400 dark:text-gray-500" />
                 </div>
                 <input
                   id="confirmPassword"
@@ -199,13 +199,13 @@ function Register() {
                   value={formData.confirmPassword}
                   onChange={handleChange}
                   className={`block w-full pl-10 pr-3 py-3 border ${
-                    errors.confirmPassword ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-primary-500 focus:border-primary-500'
-                  } rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2`}
+                    errors.confirmPassword ? 'border-red-300 focus:ring-red-500 focus:border-red-500 dark:border-red-800' : 'border-gray-300 focus:ring-primary-500 focus:border-primary-500 dark:border-gray-600'
+                  } rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 dark:bg-gray-700 dark:text-gray-100`}
                   placeholder="Confirm your password"
                 />
               </div>
               {errors.confirmPassword && (
-                <p className="mt-1 text-sm text-red-600">{errors.confirmPassword}</p>
+                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.confirmPassword}</p>
               )}
             </div>
           </div>
@@ -231,7 +231,7 @@ function Register() {
             )}
           </button>
 
-          <p className="text-center text-sm text-gray-600">
+          <p className="text-center text-sm text-gray-600 dark:text-gray-400">
             Already have an account?{' '}
             <Link to="/login" className="font-medium text-primary-600 hover:text-primary-500">
               Sign in here

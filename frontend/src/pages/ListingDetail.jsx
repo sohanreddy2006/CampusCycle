@@ -111,7 +111,7 @@ function ListingDetail() {
 
   return (
     <div className="max-w-6xl mx-auto py-8 px-4">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6">
+      <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 dark:text-gray-300 dark:hover:text-white">
         <ChevronLeft className="h-5 w-5" />
         Back
       </button>
@@ -119,7 +119,7 @@ function ListingDetail() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Photos */}
         <div>
-          <div className="bg-gray-100 rounded-xl overflow-hidden aspect-square relative">
+          <div className="bg-gray-100 rounded-xl overflow-hidden aspect-square relative dark:bg-gray-700">
             {listing.photos?.length > 0 ? (
               <>
                 <img
@@ -131,13 +131,13 @@ function ListingDetail() {
                   <>
                     <button
                       onClick={() => setCurrentPhoto(prev => prev > 0 ? prev - 1 : listing.photos.length - 1)}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 p-2 bg-white/80 rounded-full hover:bg-white"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 p-2 bg-white/80 rounded-full hover:bg-white dark:bg-gray-800/80 dark:hover:bg-gray-800"
                     >
                       <ChevronLeft className="h-5 w-5" />
                     </button>
                     <button
                       onClick={() => setCurrentPhoto(prev => prev < listing.photos.length - 1 ? prev + 1 : 0)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-white/80 rounded-full hover:bg-white"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-white/80 rounded-full hover:bg-white dark:bg-gray-800/80 dark:hover:bg-gray-800"
                     >
                       <ChevronRight className="h-5 w-5" />
                     </button>
@@ -145,7 +145,7 @@ function ListingDetail() {
                 )}
               </>
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-400">
+              <div className="w-full h-full flex items-center justify-center text-gray-400 dark:text-gray-500">
                 <svg className="h-24 w-24" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
@@ -187,14 +187,14 @@ function ListingDetail() {
                   {listing.status.charAt(0).toUpperCase() + listing.status.slice(1)}
                 </span>
               </div>
-              <h1 className="text-2xl font-bold text-gray-900">{listing.title}</h1>
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{listing.title}</h1>
             </div>
 
             <div className="flex gap-2">
               {user && !isOwner && (
                 <button
                   onClick={handleWishlist}
-                  className={`p-2 rounded-lg border ${wishlist ? 'bg-red-50 border-red-200 text-red-600' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}
+                  className={`p-2 rounded-lg border ${wishlist ? 'bg-red-50 border-red-200 text-red-600 dark:bg-red-900/30 dark:border-red-800 dark:text-red-400' : 'border-gray-300 text-gray-600 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700'}`}
                 >
                   <Heart className={`h-5 w-5 ${wishlist ? 'fill-current' : ''}`} />
                 </button>
@@ -202,11 +202,11 @@ function ListingDetail() {
             </div>
           </div>
 
-          <div className="text-3xl font-bold text-gray-900 mb-6">
+          <div className="text-3xl font-bold text-gray-900 mb-6 dark:text-gray-100">
             {listing.type === 'donate' ? (
               <span className="text-campus-green">Free</span>
             ) : listing.type === 'rent' ? (
-              <span>${listing.rentPrice || listing.price}<span className="text-lg font-normal text-gray-500">/day</span></span>
+              <span>${listing.rentPrice || listing.price}<span className="text-lg font-normal text-gray-500 dark:text-gray-400">/day</span></span>
             ) : listing.type === 'lend' ? (
               <span className="text-campus-blue">Available to Lend</span>
             ) : (
@@ -214,24 +214,24 @@ function ListingDetail() {
             )}
           </div>
 
-          <p className="text-gray-600 mb-6 whitespace-pre-wrap">{listing.description}</p>
+          <p className="text-gray-600 mb-6 whitespace-pre-wrap dark:text-gray-300">{listing.description}</p>
 
           <div className="grid grid-cols-2 gap-4 mb-6">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
+            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
               <Calendar className="h-4 w-4" />
               Listed {formatDate(listing.createdAt)}
             </div>
-            <div className="flex items-center gap-2 text-sm text-gray-600">
+            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
               <Eye className="h-4 w-4" />
               {listing.views} views
             </div>
             {listing.condition && (
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-gray-600 dark:text-gray-300">
                 Condition: <span className="font-medium capitalize">{listing.condition.replace('_', ' ')}</span>
               </div>
             )}
             {listing.location && (
-              <div className="flex items-center gap-2 text-sm text-gray-600">
+              <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
                 <MapPin className="h-4 w-4" />
                 {listing.location}
               </div>
@@ -239,15 +239,15 @@ function ListingDetail() {
           </div>
 
           {listing.deposit > 0 && (
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-6">
-              <p className="text-sm text-yellow-800">
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-6 dark:bg-yellow-900/30 dark:border-yellow-800">
+              <p className="text-sm text-yellow-800 dark:text-yellow-200">
                 <strong>Deposit required:</strong> ${listing.deposit}
               </p>
             </div>
           )}
 
           {/* Owner Info */}
-          <div className="bg-gray-50 rounded-xl p-4 mb-6">
+          <div className="bg-gray-50 rounded-xl p-4 mb-6 dark:bg-gray-700/60">
             <div className="flex items-center justify-between">
               <Link to={`/user/${listing.owner?._id}`} className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center">
@@ -260,11 +260,11 @@ function ListingDetail() {
                   )}
                 </div>
                 <div>
-                  <p className="font-medium text-gray-900 flex items-center gap-1">
+                  <p className="font-medium text-gray-900 flex items-center gap-1 dark:text-gray-100">
                     {listing.owner?.name}
                     {listing.owner?.verified && <BadgeCheck className="h-4 w-4 text-primary-500" />}
                   </p>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
                     ★ {listing.owner?.reputation?.rating > 0
                       ? (listing.owner.reputation.rating / listing.owner.reputation.totalRatings).toFixed(1)
                       : 'New'}
@@ -294,7 +294,7 @@ function ListingDetail() {
                 <Clock className="h-5 w-5" />
                 Reserve This Item (3 days)
               </button>
-              <p className="text-xs text-gray-500 text-center mt-2">
+              <p className="text-xs text-gray-500 text-center mt-2 dark:text-gray-400">
                 Reserve now, meet and complete the exchange within 3 days
               </p>
             </div>
@@ -302,13 +302,13 @@ function ListingDetail() {
 
           {/* Reservation Status */}
           {listing.status === 'reserved' && (
-            <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6">
+            <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-4 mb-6 dark:bg-yellow-900/30 dark:border-yellow-800">
               <div className="flex items-center gap-2">
-                <Clock className="h-5 w-5 text-yellow-600" />
-                <span className="font-medium text-yellow-800">This item is currently reserved</span>
+                <Clock className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />
+                <span className="font-medium text-yellow-800 dark:text-yellow-200">This item is currently reserved</span>
               </div>
               {listing.reservedUntil && (
-                <p className="text-sm text-yellow-700 mt-1">
+                <p className="text-sm text-yellow-700 mt-1 dark:text-yellow-300">
                   Until {formatDate(listing.reservedUntil)}
                 </p>
               )}
@@ -324,12 +324,12 @@ function ListingDetail() {
                         </span>
                       )}
                     </div>
-                    <span className="text-sm text-yellow-800">Reserved by <strong>{listing.reservedBy.name}</strong></span>
+                    <span className="text-sm text-yellow-800 dark:text-yellow-200">Reserved by <strong>{listing.reservedBy.name}</strong></span>
                   </div>
                   {isOwner && (
                     <Link
                       to={`/messages?user=${listing.reservedBy._id}&listing=${listing._id}`}
-                      className="flex items-center gap-1 px-3 py-1 bg-white border border-yellow-300 rounded-lg text-sm font-medium text-yellow-800 hover:bg-yellow-100"
+                      className="flex items-center gap-1 px-3 py-1 bg-white border border-yellow-300 rounded-lg text-sm font-medium text-yellow-800 hover:bg-yellow-100 dark:bg-gray-800 dark:border-yellow-700 dark:text-yellow-200 dark:hover:bg-gray-700"
                     >
                       <MessageCircle className="h-4 w-4" />
                       Message
@@ -341,7 +341,7 @@ function ListingDetail() {
                 <button
                   onClick={handleCancelReservation}
                   disabled={cancelLoading}
-                  className="mt-3 w-full flex items-center justify-center gap-2 py-2 px-4 bg-red-100 border border-red-300 text-red-700 rounded-lg text-sm font-medium hover:bg-red-200 disabled:opacity-50"
+                  className="mt-3 w-full flex items-center justify-center gap-2 py-2 px-4 bg-red-100 border border-red-300 text-red-700 rounded-lg text-sm font-medium hover:bg-red-200 disabled:opacity-50 dark:bg-red-900/40 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-900/60"
                 >
                   <XCircle className="h-4 w-4" />
                   {cancelLoading ? 'Cancelling...' : 'Cancel Reservation'}
@@ -352,12 +352,12 @@ function ListingDetail() {
 
           {/* Owner Actions */}
           {isOwner && (
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
-              <h3 className="font-medium text-blue-900 mb-3">Manage Listing</h3>
+            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6 dark:bg-blue-900/20 dark:border-blue-800">
+              <h3 className="font-medium text-blue-900 mb-3 dark:text-blue-200">Manage Listing</h3>
               <div className="flex flex-wrap gap-2">
                 <Link
                   to={`/edit-listing/${listing._id}`}
-                  className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50"
+                  className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-600"
                 >
                   <Edit className="h-4 w-4" />
                   Edit
@@ -392,7 +392,7 @@ function ListingDetail() {
           {/* Tags */}
           {listing.tags?.length > 0 && (
             <div>
-              <h3 className="text-sm font-medium text-gray-700 mb-2">Tags</h3>
+              <h3 className="text-sm font-medium text-gray-700 mb-2 dark:text-gray-300">Tags</h3>
               <div className="flex flex-wrap gap-2">
                 {listing.tags.map((tag, i) => (
                   <div key={i} className="flex items-center gap-1">

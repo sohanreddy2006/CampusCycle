@@ -21,8 +21,8 @@ function Profile() {
     return (
       <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Not Logged In</h2>
-          <p className="text-gray-500">Please log in to view your profile</p>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2 dark:text-gray-100">Not Logged In</h2>
+          <p className="text-gray-500 dark:text-gray-400">Please log in to view your profile</p>
         </div>
       </div>
     )

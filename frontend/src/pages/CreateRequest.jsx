@@ -91,13 +91,13 @@ function CreateRequest() {
 
   return (
     <div className="max-w-3xl mx-auto py-8 px-4">
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">Create a Request</h1>
-      <p className="text-gray-500 mb-6">Let other students know what you need</p>
+      <h1 className="text-2xl font-bold text-gray-900 mb-2 dark:text-gray-100">Create a Request</h1>
+      <p className="text-gray-500 mb-6 dark:text-gray-400">Let other students know what you need</p>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Request Type */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">What do you need?</h2>
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 dark:bg-gray-800 dark:border-gray-700">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4 dark:text-gray-100">What do you need?</h2>
 
           <div className="grid grid-cols-3 gap-3 mb-4">
             {REQUEST_TYPES.map(type => (
@@ -108,7 +108,7 @@ function CreateRequest() {
                 className={`py-3 px-4 border rounded-lg font-medium transition-colors ${
                   formData.type === type.value
                     ? 'bg-primary-600 text-white border-primary-600'
-                    : 'border-gray-300 text-gray-700 hover:border-primary-500'
+                    : 'border-gray-300 text-gray-700 hover:border-primary-500 dark:border-gray-600 dark:text-gray-300'
                 }`}
               >
                 {type.label}
@@ -118,26 +118,26 @@ function CreateRequest() {
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Item Name *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Item Name *</label>
               <input
                 type="text"
                 name="title"
                 value={formData.title}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
                 placeholder="e.g., Arduino Uno, Lab Coat, Scientific Calculator"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Description</label>
               <textarea
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
                 rows={3}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100 resize-none"
                 placeholder="Any additional details about what you need..."
               />
             </div>
@@ -145,12 +145,12 @@ function CreateRequest() {
         </div>
 
         {/* Timing */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">When do you need it?</h2>
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 dark:bg-gray-800 dark:border-gray-700">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4 dark:text-gray-100">When do you need it?</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">
                 <Calendar className="h-4 w-4 inline mr-1" />
                 Needed By
               </label>
@@ -159,19 +159,19 @@ function CreateRequest() {
                 name="requiredDate"
                 value={formData.requiredDate}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
               />
             </div>
 
             {formData.type !== 'buy' && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Duration</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Duration</label>
                 <input
                   type="text"
                   name="duration"
                   value={formData.duration}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
                   placeholder="e.g., 2 weeks, 1 semester"
                 />
               </div>
@@ -180,17 +180,17 @@ function CreateRequest() {
         </div>
 
         {/* Category & Tags */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Category & Tags</h2>
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 dark:bg-gray-800 dark:border-gray-700">
+          <h2 className="text-lg font-semibold text-gray-900 mb-4 dark:text-gray-100">Category & Tags</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Domain</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Domain</label>
               <select
                 name="domain"
                 value={formData.domain}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
               >
                 <option value="">Select domain</option>
                 {domains.map(d => (
@@ -200,12 +200,12 @@ function CreateRequest() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Category</label>
               <select
                 name="category"
                 value={formData.category}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
                 disabled={!formData.domain}
               >
                 <option value="">Select category</option>
@@ -217,7 +217,7 @@ function CreateRequest() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Tags</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Tags</label>
             <div className="flex flex-wrap gap-2 mb-2">
               {formData.tags.map(tag => (
                 <span key={tag} className="flex items-center gap-1 bg-primary-100 text-primary-700 px-3 py-1 rounded-full text-sm">
@@ -233,10 +233,10 @@ function CreateRequest() {
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
               onKeyDown={handleTagKeyDown}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
               placeholder="Type a tag and press Enter"
             />
-            <p className="text-xs text-gray-500 mt-1">Helps others find your request</p>
+            <p className="text-xs text-gray-500 mt-1 dark:text-gray-400">Helps others find your request</p>
           </div>
         </div>
 
@@ -245,7 +245,7 @@ function CreateRequest() {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="flex-1 py-3 px-4 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50"
+            className="flex-1 py-3 px-4 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
           >
             Cancel
           </button>

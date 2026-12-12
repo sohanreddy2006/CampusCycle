@@ -62,17 +62,17 @@ function Login() {
         <div className="text-center">
           <Link to="/" className="inline-flex items-center gap-2 mb-6">
             <Recycle className="h-12 w-12 text-campus-green" />
-            <span className="text-3xl font-bold text-gray-900">CampusCycle</span>
+            <span className="text-3xl font-bold text-gray-900 dark:text-white">CampusCycle</span>
           </Link>
-          <h2 className="text-2xl font-bold text-gray-900">Welcome back</h2>
-          <p className="mt-2 text-sm text-gray-600">
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Welcome back</h2>
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
             Sign in to access your campus resources
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-6">
           {errors.submit && (
-            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg flex items-center gap-2">
+            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg flex items-center gap-2 dark:bg-red-900/20 dark:border-red-800 dark:text-red-400">
               <TriangleAlert className="h-5 w-5 flex-shrink-0" />
               <span className="text-sm">{errors.submit}</span>
             </div>
@@ -80,12 +80,12 @@ function Login() {
 
           <div className="space-y-4">
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">
                 University Email
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-gray-400" />
+                  <Mail className="h-5 w-5 text-gray-400 dark:text-gray-500" />
                 </div>
                 <input
                   id="email"
@@ -95,23 +95,23 @@ function Login() {
                   value={formData.email}
                   onChange={handleChange}
                   className={`block w-full pl-10 pr-3 py-3 border ${
-                    errors.email ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-primary-500 focus:border-primary-500'
-                  } rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2`}
+                    errors.email ? 'border-red-300 focus:ring-red-500 focus:border-red-500 dark:border-red-800' : 'border-gray-300 focus:ring-primary-500 focus:border-primary-500 dark:border-gray-600'
+                  } rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 dark:bg-gray-700 dark:text-gray-100`}
                   placeholder="24eg105p24@anurag.edu.in"
                 />
               </div>
               {errors.email && (
-                <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.email}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+              <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">
                 Password
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-400" />
+                  <Lock className="h-5 w-5 text-gray-400 dark:text-gray-500" />
                 </div>
                 <input
                   id="password"
@@ -121,13 +121,13 @@ function Login() {
                   value={formData.password}
                   onChange={handleChange}
                   className={`block w-full pl-10 pr-3 py-3 border ${
-                    errors.password ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-primary-500 focus:border-primary-500'
-                  } rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2`}
+                    errors.password ? 'border-red-300 focus:ring-red-500 focus:border-red-500 dark:border-red-800' : 'border-gray-300 focus:ring-primary-500 focus:border-primary-500 dark:border-gray-600'
+                  } rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 dark:bg-gray-700 dark:text-gray-100`}
                   placeholder="Enter your password"
                 />
               </div>
               {errors.password && (
-                <p className="mt-1 text-sm text-red-600">{errors.password}</p>
+                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors.password}</p>
               )}
             </div>
           </div>
@@ -136,9 +136,9 @@ function Login() {
             <label className="flex items-center">
               <input
                 type="checkbox"
-                className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded"
+                className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded dark:border-gray-600 dark:bg-gray-700"
               />
-              <span className="ml-2 text-sm text-gray-600">Remember me</span>
+              <span className="ml-2 text-sm text-gray-600 dark:text-gray-300">Remember me</span>
             </label>
 
             <Link to="/forgot-password" className="text-sm font-medium text-primary-600 hover:text-primary-500">
@@ -167,7 +167,7 @@ function Login() {
             )}
           </button>
 
-          <p className="text-center text-sm text-gray-600">
+          <p className="text-center text-sm text-gray-600 dark:text-gray-400">
             Don't have an account?{' '}
             <Link to="/register" className="font-medium text-primary-600 hover:text-primary-500">
               Register here

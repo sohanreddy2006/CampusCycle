@@ -70,14 +70,14 @@ function RequestDetail() {
 
   return (
     <div className="max-w-3xl mx-auto py-8 px-4">
-      <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6">
+      <button onClick={() => navigate(-1)} className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 dark:text-gray-300 dark:hover:text-white">
         <ArrowLeft className="h-5 w-5" />
         Back to Requests
       </button>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden dark:bg-gray-800 dark:border-gray-700">
         {/* Header */}
-        <div className="bg-gradient-to-r from-primary-50 to-primary-100 p-6 border-b border-primary-200">
+        <div className="bg-gradient-to-r from-primary-50 to-primary-100 p-6 border-b border-primary-200 dark:from-primary-900/30 dark:to-primary-900/20 dark:border-primary-800">
           <div className="flex items-center gap-3 mb-4">
             <span className={`px-3 py-1 text-sm font-semibold rounded-full ${typeColors[request.type]}`}>
               {request.type.charAt(0).toUpperCase() + request.type.slice(1)}
@@ -87,27 +87,27 @@ function RequestDetail() {
             </span>
           </div>
 
-          <h1 className="text-2xl font-bold text-gray-900">{request.title}</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{request.title}</h1>
         </div>
 
         <div className="p-6">
           {request.description && (
             <div className="mb-6">
-              <h3 className="text-sm font-medium text-gray-700 mb-2">Description</h3>
-              <p className="text-gray-600 whitespace-pre-wrap">{request.description}</p>
+              <h3 className="text-sm font-medium text-gray-700 mb-2 dark:text-gray-300">Description</h3>
+              <p className="text-gray-600 whitespace-pre-wrap dark:text-gray-300">{request.description}</p>
             </div>
           )}
 
           {/* Details */}
           <div className="grid grid-cols-2 gap-4 mb-6">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
+            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
               <Calendar className="h-4 w-4" />
               {request.requiredDate
                 ? `Needed by ${formatDate(request.requiredDate)}`
                 : 'No deadline set'}
             </div>
             {request.duration && (
-              <div className="text-sm text-gray-600">
+              <div className="text-sm text-gray-600 dark:text-gray-300">
                 Duration: <span className="font-medium">{request.duration}</span>
               </div>
             )}
@@ -116,7 +116,7 @@ function RequestDetail() {
           {/* Tags */}
           {request.tags?.length > 0 && (
             <div className="mb-6">
-              <h3 className="text-sm font-medium text-gray-700 mb-2">Tags</h3>
+              <h3 className="text-sm font-medium text-gray-700 mb-2 dark:text-gray-300">Tags</h3>
               <div className="flex flex-wrap gap-2">
                 {request.tags.map((tag, i) => (
                   <Link
@@ -134,14 +134,14 @@ function RequestDetail() {
 
           {/* Matched Listing */}
           {request.matchedListing && (
-            <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-6">
+            <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-6 dark:bg-green-900/20 dark:border-green-800">
               <div className="flex items-center gap-2 mb-2">
-                <CircleCheckBig className="h-5 w-5 text-green-600" />
-                <h3 className="font-medium text-green-900">Matched with listing</h3>
+                <CircleCheckBig className="h-5 w-5 text-green-600 dark:text-green-400" />
+                <h3 className="font-medium text-green-900 dark:text-green-200">Matched with listing</h3>
               </div>
               <Link
                 to={`/listing/${request.matchedListing._id}`}
-                className="text-green-700 hover:text-green-800 font-medium"
+                className="text-green-700 hover:text-green-800 font-medium dark:text-green-300 dark:hover:text-green-200"
               >
                 {request.matchedListing.title}
               </Link>
@@ -149,7 +149,7 @@ function RequestDetail() {
           )}
 
           {/* Requester Info */}
-          <div className="bg-gray-50 rounded-xl p-4 mb-6">
+          <div className="bg-gray-50 rounded-xl p-4 mb-6 dark:bg-gray-700/60">
             <div className="flex items-center justify-between">
               <Link to={`/user/${request.requester?._id}`} className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center">
@@ -162,11 +162,11 @@ function RequestDetail() {
                   )}
                 </div>
                 <div>
-                  <p className="font-medium text-gray-900 flex items-center gap-1">
+                  <p className="font-medium text-gray-900 flex items-center gap-1 dark:text-gray-100">
                     {request.requester?.name}
                     {request.requester?.verified && <BadgeCheck className="h-4 w-4 text-primary-500" />}
                   </p>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
                     Posted {formatDate(request.createdAt)}
                   </p>
                 </div>
@@ -185,8 +185,8 @@ function RequestDetail() {
 
           {/* Owner Actions */}
           {isOwner && request.status === 'active' && (
-            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-              <h3 className="font-medium text-blue-900 mb-3">Manage Request</h3>
+            <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 dark:bg-blue-900/20 dark:border-blue-800">
+              <h3 className="font-medium text-blue-900 mb-3 dark:text-blue-200">Manage Request</h3>
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={handleFulfill}

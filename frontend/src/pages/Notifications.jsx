@@ -84,7 +84,7 @@ function Notifications() {
       <div className="max-w-3xl mx-auto py-8 px-4">
         <div className="animate-pulse space-y-4">
           {[1, 2, 3].map(i => (
-            <div key={i} className="h-20 bg-gray-200 rounded-xl"></div>
+            <div key={i} className="h-20 bg-gray-200 rounded-xl dark:bg-gray-700"></div>
           ))}
         </div>
       </div>
@@ -95,15 +95,15 @@ function Notifications() {
     <div className="max-w-3xl mx-auto py-8 px-4">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
-          <p className="text-gray-500">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Notifications</h1>
+          <p className="text-gray-500 dark:text-gray-400">
             {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up!'}
           </p>
         </div>
         {unreadCount > 0 && (
           <button
             onClick={markAllAsRead}
-            className="flex items-center gap-2 px-4 py-2 text-primary-600 hover:bg-primary-50 rounded-lg font-medium"
+            className="flex items-center gap-2 px-4 py-2 text-primary-600 hover:bg-primary-50 rounded-lg font-medium dark:text-primary-400 dark:hover:bg-gray-700"
           >
             <CheckCheck className="h-5 w-5" />
             Mark all read
@@ -116,10 +116,10 @@ function Notifications() {
           {notifications.map(notification => (
             <div
               key={notification._id}
-              className={`bg-white border rounded-xl p-4 flex items-start gap-4 transition-colors ${
+              className={`bg-white border rounded-xl p-4 flex items-start gap-4 transition-colors dark:bg-gray-800 ${
                 notification.read
-                  ? 'border-gray-100'
-                  : 'border-primary-200 bg-primary-50'
+                  ? 'border-gray-100 dark:border-gray-700'
+                  : 'border-primary-200 bg-primary-50 dark:border-primary-800 dark:bg-primary-900/30'
               }`}
             >
               <div className="flex-shrink-0 mt-1">
@@ -129,10 +129,10 @@ function Notifications() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className={`font-medium ${notification.read ? 'text-gray-900' : 'text-primary-900'}`}>
+                    <h3 className={`font-medium ${notification.read ? 'text-gray-900 dark:text-gray-100' : 'text-primary-900 dark:text-primary-200'}`}>
                       {notification.title}
                     </h3>
-                    <p className="text-sm text-gray-600 mt-0.5">{notification.message}</p>
+                    <p className="text-sm text-gray-600 mt-0.5 dark:text-gray-300">{notification.message}</p>
                   </div>
                   {!notification.read && (
                     <span className="w-2 h-2 bg-primary-500 rounded-full flex-shrink-0 mt-2"></span>
@@ -140,7 +140,7 @@ function Notifications() {
                 </div>
 
                 <div className="flex items-center gap-3 mt-2">
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-gray-400 dark:text-gray-500">
                     {formatDateTime(notification.createdAt)}
                   </span>
                   {notification.link && (
@@ -155,7 +155,7 @@ function Notifications() {
                   {!notification.read && (
                     <button
                       onClick={() => markAsRead(notification._id)}
-                      className="text-xs text-gray-500 hover:text-gray-700"
+                      className="text-xs text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
                     >
                       Mark read
                     </button>
@@ -165,7 +165,7 @@ function Notifications() {
 
               <button
                 onClick={() => deleteNotification(notification._id)}
-                className="flex-shrink-0 p-1 text-gray-400 hover:text-red-500"
+                className="flex-shrink-0 p-1 text-gray-400 hover:text-red-500 dark:text-gray-500"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
@@ -173,10 +173,10 @@ function Notifications() {
           ))}
         </div>
       ) : (
-        <div className="text-center py-16 bg-white rounded-xl border border-gray-100">
-          <Bell className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">No notifications</h3>
-          <p className="text-gray-500">You're all caught up!</p>
+        <div className="text-center py-16 bg-white rounded-xl border border-gray-100 dark:bg-gray-800 dark:border-gray-700">
+          <Bell className="h-16 w-16 text-gray-300 mx-auto mb-4 dark:text-gray-600" />
+          <h3 className="text-lg font-semibold text-gray-900 mb-2 dark:text-gray-100">No notifications</h3>
+          <p className="text-gray-500 dark:text-gray-400">You're all caught up!</p>
         </div>
       )}
     </div>
