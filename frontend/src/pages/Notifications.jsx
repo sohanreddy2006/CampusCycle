@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Bell, Check, CheckCheck, Trash2, MessageCircle, Tag, Clock, Package } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../utils/api'
+import { useSocket } from '../context/SocketContext'
 import { formatDateTime } from '../utils/helpers'
 
 function Notifications() {
@@ -10,9 +11,21 @@ function Notifications() {
   const [loading, setLoading] = useState(true)
   const [unreadCount, setUnreadCount] = useState(0)
 
+  const socket = useSocket()
+
   useEffect(() => {
     fetchNotifications()
   }, [])
+
+  useEffect(() => {
+    if (!socket) return
+    const onNew = (n) => {
+      setNotifications(prev => [n, ...prev.filter(x => x._id !== n._id)])
+      setUnreadCount(prev => prev + 1)
+    }
+    socket.on('notification:new', onNew)
+    return () => socket.off('notification:new', onNew)
+  }, [socket])
 
   const fetchNotifications = async () => {
     try {

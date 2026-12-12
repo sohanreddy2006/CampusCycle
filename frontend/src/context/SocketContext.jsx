@@ -4,6 +4,9 @@ import { useAuth } from './AuthContext'
 
 const SocketContext = createContext(null)
 
+// Netlify can't proxy WebSockets, so production connects to the API host directly
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || '/'
+
 export function SocketProvider({ children }) {
   const { user } = useAuth()
   const [socket, setSocket] = useState(null)
@@ -16,7 +19,7 @@ export function SocketProvider({ children }) {
     const token = localStorage.getItem('token')
     if (!token) return
 
-    const s = io('/', { auth: { token } })
+    const s = io(SOCKET_URL, { auth: { token } })
     setSocket(s)
 
     return () => {

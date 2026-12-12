@@ -15,6 +15,7 @@ npm-debug.log*
 .env
 .env.*
 !.env.example
+!frontend/.env.production
 backend-java/src/main/resources/application.properties
 
 # ---- IDE / editor metadata ----
