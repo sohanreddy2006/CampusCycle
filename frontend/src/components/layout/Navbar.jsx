@@ -34,9 +34,15 @@ function Navbar() {
       const refresh = () => fetchMsgUnread()
       socket.on('message:new', refresh)
       socket.on('message:read', refresh)
+      // 'connect' also fires after a reconnect, which picks up anything missed
+      const refreshNotifications = () => fetchUnreadCount()
+      socket.on('notification:new', refreshNotifications)
+      socket.on('connect', refreshNotifications)
       return () => {
         socket.off('message:new', refresh)
         socket.off('message:read', refresh)
+        socket.off('notification:new', refreshNotifications)
+        socket.off('connect', refreshNotifications)
       }
     }
   }, [socket])

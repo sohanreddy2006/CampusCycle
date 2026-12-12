@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { emitToUser } = require('../socket');
 
 const notificationSchema = new mongoose.Schema({
   user: {
@@ -27,6 +28,17 @@ const notificationSchema = new mongoose.Schema({
   },
 }, {
   timestamps: true,
+});
+
+// Push every newly created notification to its owner in real time
+notificationSchema.pre('save', function () {
+  this.$locals.wasNew = this.isNew;
+});
+
+notificationSchema.post('save', function (doc) {
+  if (this.$locals.wasNew) {
+    emitToUser(doc.user.toString(), 'notification:new', doc.toObject());
+  }
 });
 
 module.exports = mongoose.model('Notification', notificationSchema);
