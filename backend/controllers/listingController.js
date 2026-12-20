@@ -5,6 +5,10 @@ const Notification = require('../models/Notification');
 
 exports.createListing = async (req, res) => {
   try {
+    if (req.user.restricted) {
+      return res.status(403).json({ message: 'Your account is restricted from posting new listings' });
+    }
+
     const {
       title, description, photos, type, price, rentPrice,
       rentDuration, deposit, condition, availability,
@@ -62,7 +66,15 @@ exports.getListings = async (req, res) => {
       location, status = 'available', sort = '-createdAt'
     } = req.query;
 
-    const query = status === 'all' ? {} : { status };
+    const isStaff = Boolean(req.user && ['admin', 'moderator'].includes(req.user.role));
+    let query;
+    if (status === 'all') {
+      query = isStaff ? {} : { status: { $ne: 'removed' } };
+    } else if (status === 'removed') {
+      query = isStaff ? { status: 'removed' } : { _id: null };
+    } else {
+      query = { status };
+    }
 
     if (search) {
       query.$or = [
@@ -110,6 +122,14 @@ exports.getListing = async (req, res) => {
       .populate('reservedBy', 'name avatar');
 
     if (!listing) {
+      return res.status(404).json({ message: 'Listing not found' });
+    }
+
+    const isStaff = Boolean(req.user && ['admin', 'moderator'].includes(req.user.role));
+    const isOwner = Boolean(
+      req.user && listing.owner && listing.owner._id.toString() === req.user._id.toString()
+    );
+    if (listing.status === 'removed' && !isStaff && !isOwner) {
       return res.status(404).json({ message: 'Listing not found' });
     }
 
@@ -162,9 +182,26 @@ exports.updateListing = async (req, res) => {
       return res.status(403).json({ message: 'Not authorized' });
     }
 
+    if (listing.status === 'removed') {
+      return res.status(403).json({ message: 'This listing was removed by a moderator and cannot be edited' });
+    }
+
+    // Only listing content may be edited here; ownership, status and moderation flags are server-controlled.
+    const {
+      title, description, photos, type, price, rentPrice,
+      rentDuration, deposit, condition, availability,
+      domain, category, subcategory, tags, location
+    } = req.body;
+    const updates = {
+      title, description, photos, type, price, rentPrice,
+      rentDuration, deposit, condition, availability,
+      domain, category, subcategory, tags, location,
+    };
+    Object.keys(updates).forEach((key) => updates[key] === undefined && delete updates[key]);
+
     const updated = await Listing.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      updates,
       { new: true, runValidators: true }
     );
 
@@ -205,6 +242,15 @@ exports.updateStatus = async (req, res) => {
 
     if (listing.owner.toString() !== req.user._id.toString()) {
       return res.status(403).json({ message: 'Not authorized' });
+    }
+
+    if (listing.status === 'removed') {
+      return res.status(403).json({ message: 'This listing was removed by a moderator' });
+    }
+
+    const ownerStatuses = ['available', 'reserved', 'sold', 'rented', 'borrowed', 'donated', 'unavailable'];
+    if (!ownerStatuses.includes(status)) {
+      return res.status(400).json({ message: 'Invalid listing status' });
     }
 
     listing.status = status;

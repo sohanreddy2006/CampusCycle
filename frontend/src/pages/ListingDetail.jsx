@@ -20,12 +20,14 @@ import {
   Package,
   ArrowRight,
   ShieldCheck,
+  Flag,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../utils/api'
 import { formatDate, formatRupees, getStatusColor, getTypeColor } from '../utils/helpers'
 import TagFollowButton from '../components/tags/TagFollowButton'
 import ConfirmModal from '../components/modals/ConfirmModal'
+import ReportModal from '../components/modals/ReportModal'
 
 function ListingDetail() {
   const { id } = useParams()
@@ -41,6 +43,7 @@ function ListingDetail() {
   const [cancelLoading, setCancelLoading] = useState(false)
   const [deleteLoading, setDeleteLoading] = useState(false)
   const [confirmState, setConfirmState] = useState(null) // 'delete' | 'cancel_reservation' | null
+  const [reportOpen, setReportOpen] = useState(false)
 
   useEffect(() => {
     setCurrentPhoto(0)
@@ -196,10 +199,22 @@ function ListingDetail() {
           <span className="text-stone-900 font-semibold truncate dark:text-stone-100">{listing.title}</span>
         </nav>
 
-        <button type="button" onClick={handleShare} className="neo-btn-secondary px-3 py-1.5 text-xs flex-shrink-0">
-          <Share2 className="h-3.5 w-3.5" />
-          Share
-        </button>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          {user && !isOwner && (
+            <button
+              type="button"
+              onClick={() => setReportOpen(true)}
+              className="neo-btn-secondary px-3 py-1.5 text-xs text-red-700 dark:text-red-400"
+            >
+              <Flag className="h-3.5 w-3.5" />
+              Report
+            </button>
+          )}
+          <button type="button" onClick={handleShare} className="neo-btn-secondary px-3 py-1.5 text-xs">
+            <Share2 className="h-3.5 w-3.5" />
+            Share
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -645,6 +660,15 @@ function ListingDetail() {
         onConfirm={handleCancelReservation}
         onCancel={() => setConfirmState(null)}
       />
+
+      {reportOpen && (
+        <ReportModal
+          type="listing"
+          targetId={listing._id}
+          targetLabel={listing.title}
+          onClose={() => setReportOpen(false)}
+        />
+      )}
     </div>
   )
 }

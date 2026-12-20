@@ -19,6 +19,8 @@ import RequestDetail from './pages/RequestDetail'
 import Notifications from './pages/Notifications'
 import Messages from './pages/Messages'
 import Transactions from './pages/Transactions'
+import Dashboard from './pages/Dashboard'
+import UserProfile from './pages/UserProfile'
 
 function ThemedToaster() {
   const { theme } = useTheme()
@@ -84,6 +86,8 @@ function App() {
                   <Route path="/notifications" element={<Notifications />} />
                   <Route path="/messages" element={<Messages />} />
                   <Route path="/transactions" element={<Transactions />} />
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/user/:id" element={<UserProfile />} />
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </main>

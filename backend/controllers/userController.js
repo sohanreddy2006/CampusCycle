@@ -55,7 +55,7 @@ exports.getPublicProfile = async (req, res) => {
 
 exports.getUserListings = async (req, res) => {
   try {
-    const listings = await Listing.find({ owner: req.params.id })
+    const listings = await Listing.find({ owner: req.params.id, status: { $ne: 'removed' } })
       .populate('domain', 'name slug icon')
       .sort({ createdAt: -1 });
     res.json(listings);
@@ -79,6 +79,7 @@ exports.getWishlist = async (req, res) => {
   try {
     const user = await User.findById(req.user._id).populate({
       path: 'wishlist',
+      match: { status: { $ne: 'removed' } },
       populate: { path: 'domain', select: 'name slug icon' },
     });
     res.json(user.wishlist);

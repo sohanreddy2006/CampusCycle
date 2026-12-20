@@ -49,7 +49,18 @@ exports.login = async (req, res) => {
     }
 
     if (!user.isActive) {
-      return res.status(403).json({ message: 'Account has been suspended' });
+      // Auto-lift an expired temporary suspension.
+      if (user.suspendedUntil && user.suspendedUntil <= new Date()) {
+        user.isActive = true;
+        user.suspendedUntil = null;
+        await user.save();
+      } else if (user.suspendedUntil) {
+        return res.status(403).json({
+          message: `Account suspended until ${user.suspendedUntil.toLocaleDateString('en-IN')}`,
+        });
+      } else {
+        return res.status(403).json({ message: 'Account has been suspended' });
+      }
     }
 
     const isMatch = await user.matchPassword(password);

@@ -66,7 +66,7 @@ const listingSchema = new mongoose.Schema({
   }],
   status: {
     type: String,
-    enum: ['available', 'reserved', 'sold', 'rented', 'borrowed', 'donated', 'unavailable'],
+    enum: ['available', 'reserved', 'sold', 'rented', 'borrowed', 'donated', 'unavailable', 'removed'],
     default: 'available',
   },
   location: {

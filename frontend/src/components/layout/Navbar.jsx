@@ -20,6 +20,7 @@ import {
   BadgeCheck,
   LayoutGrid,
   ArrowLeftRight,
+  Shield,
 } from 'lucide-react'
 import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../../context/AuthContext'
@@ -362,6 +363,16 @@ function Navbar() {
 
             {user ? (
               <>
+                {['admin', 'moderator'].includes(user.role) && (
+                  <Link
+                    to="/dashboard"
+                    title="Moderation Dashboard"
+                    className="relative p-2 rounded-lg border-2 border-transparent hover:border-stone-900 hover:bg-amber-50 text-amber-700 dark:text-amber-300 dark:hover:border-stone-600 dark:hover:bg-stone-800"
+                  >
+                    <Shield className="h-5 w-5" />
+                  </Link>
+                )}
+
                 <Link
                   to="/notifications"
                   title="Notifications"
@@ -449,6 +460,16 @@ function Navbar() {
                       </div>
 
                       <div className="space-y-1">
+                        {['admin', 'moderator'].includes(user.role) && (
+                          <Link
+                            to="/dashboard"
+                            onClick={() => setOpenMenu(null)}
+                            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-stone-800 hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-800"
+                          >
+                            <Shield className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                            Moderation Dashboard
+                          </Link>
+                        )}
                         <Link
                           to="/profile"
                           onClick={() => setOpenMenu(null)}
@@ -604,6 +625,15 @@ function Navbar() {
                 >
                   Transactions
                 </Link>
+                {['admin', 'moderator'].includes(user.role) && (
+                  <Link
+                    to="/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 text-sm font-medium text-amber-700 hover:bg-stone-100 rounded-lg dark:text-amber-300 dark:hover:bg-stone-800"
+                  >
+                    Moderation Dashboard
+                  </Link>
+                )}
                 <Link
                   to="/notifications"
                   onClick={() => setMobileMenuOpen(false)}

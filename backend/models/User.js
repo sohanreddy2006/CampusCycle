@@ -60,6 +60,10 @@ const userSchema = new mongoose.Schema({
     type: Boolean,
     default: true,
   },
+  restricted: {
+    type: Boolean,
+    default: false,
+  },
   suspendedUntil: {
     type: Date,
     default: null,

@@ -4,8 +4,9 @@ import { useAuth } from '../context/AuthContext'
 import { useSocket } from '../context/SocketContext'
 import api from '../utils/api'
 import toast from 'react-hot-toast'
-import { MessageCircle, Send, ArrowLeft, LoaderCircle, Package } from 'lucide-react'
+import { MessageCircle, Send, ArrowLeft, LoaderCircle, Package, Flag } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
+import ReportModal from '../components/modals/ReportModal'
 
 const byRecent = (a, b) =>
   new Date(b.lastMessageAt || b.updatedAt || 0) - new Date(a.lastMessageAt || a.updatedAt || 0)
@@ -38,6 +39,7 @@ function Messages() {
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false)
+  const [reportMessage, setReportMessage] = useState(null)
 
   const messagesEndRef = useRef(null)
   const activeIdRef = useRef(null)
@@ -396,13 +398,26 @@ function Messages() {
                             }`}
                           >
                             <p className="whitespace-pre-wrap break-words text-sm">{m.content}</p>
-                            <p
-                              className={`text-[11px] mt-1 ${
-                                mine ? 'text-primary-100 dark:text-stone-800' : 'text-stone-400 dark:text-stone-400'
-                              }`}
-                            >
-                              {timeLabel(m.createdAt)}
-                            </p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <p
+                                className={`text-[11px] ${
+                                  mine ? 'text-primary-100 dark:text-stone-800' : 'text-stone-400 dark:text-stone-400'
+                                }`}
+                              >
+                                {timeLabel(m.createdAt)}
+                              </p>
+                              {!mine && !m.removed && (
+                                <button
+                                  type="button"
+                                  onClick={() => setReportMessage(m)}
+                                  title="Report message"
+                                  aria-label="Report message"
+                                  className="p-0.5 rounded hover:text-red-600 dark:hover:text-red-400"
+                                >
+                                  <Flag className="h-3 w-3" />
+                                </button>
+                              )}
+                            </div>
                           </div>
                         </div>
                       )
@@ -433,6 +448,15 @@ function Messages() {
           )}
         </div>
       </div>
+
+      {reportMessage && (
+        <ReportModal
+          type="message"
+          targetId={reportMessage._id}
+          targetLabel={`Message: "${reportMessage.content.slice(0, 60)}${reportMessage.content.length > 60 ? '…' : ''}"`}
+          onClose={() => setReportMessage(null)}
+        />
+      )}
     </div>
   )
 }

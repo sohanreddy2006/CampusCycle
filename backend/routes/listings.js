@@ -12,7 +12,7 @@ const {
 } = require('../controllers/listingController');
 const { protect, optionalAuth } = require('../middleware/auth');
 
-router.get('/', getListings);
+router.get('/', optionalAuth, getListings);
 router.get('/my', protect, getMyListings);
 router.get('/:id', optionalAuth, getListing);
 router.post('/', protect, createListing);

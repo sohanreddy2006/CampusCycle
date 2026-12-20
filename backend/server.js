@@ -16,6 +16,8 @@ const reservationRoutes = require('./routes/reservations');
 const notificationRoutes = require('./routes/notifications');
 const conversationRoutes = require('./routes/conversations');
 const ratingRoutes = require('./routes/ratings');
+const reportRoutes = require('./routes/reports');
+const adminRoutes = require('./routes/admin');
 const { releaseExpiredReservations } = require('./controllers/reservationController');
 
 const app = express();
@@ -40,6 +42,8 @@ app.use('/api/reservations', reservationRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/conversations', conversationRoutes);
 app.use('/api/ratings', ratingRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use(errorHandler);
 
