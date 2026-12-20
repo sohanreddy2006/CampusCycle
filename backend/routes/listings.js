@@ -10,11 +10,11 @@ const {
   getMyListings,
   getListingsByDomain,
 } = require('../controllers/listingController');
-const { protect } = require('../middleware/auth');
+const { protect, optionalAuth } = require('../middleware/auth');
 
 router.get('/', getListings);
 router.get('/my', protect, getMyListings);
-router.get('/:id', getListing);
+router.get('/:id', optionalAuth, getListing);
 router.post('/', protect, createListing);
 router.put('/:id', protect, updateListing);
 router.delete('/:id', protect, deleteListing);

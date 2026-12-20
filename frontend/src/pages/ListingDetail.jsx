@@ -105,6 +105,8 @@ function ListingDetail() {
     try {
       const res = await api.post(`/users/wishlist/${listing._id}`)
       setWishlist(res.data.added)
+      const count = Array.isArray(res.data.wishlist) ? res.data.wishlist.length : undefined
+      window.dispatchEvent(new CustomEvent('wishlist:changed', { detail: { count } }))
       toast.success(res.data.added ? 'Added to wishlist' : 'Removed from wishlist')
     } catch (error) {
       toast.error('Please login to use wishlist')
@@ -167,6 +169,9 @@ function ListingDetail() {
     user && listing.reservedBy && (listing.reservedBy._id === user._id || listing.reservedBy === user._id)
   const hasLongDescription = (listing.description?.length || 0) > 180
   const domainId = listing.domain?._id || listing.domain
+  const tagRefByName = Object.fromEntries((listing.tagRefs || []).map((t) => [t.name, t]))
+  const slugForTag = (tag, tagRef) =>
+    tagRef?.slug || String(tag).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
   return (
     <div className="max-w-5xl mx-auto py-6 px-4 space-y-5">
@@ -508,20 +513,21 @@ function ListingDetail() {
                 Tags
               </h3>
               <div className="flex flex-wrap gap-2">
-                {listing.tags.map((tag, i) => (
-                  <div key={i} className="flex items-center gap-1">
-                    <Link
-                      to={`/tag/${tag}`}
-                      className="flex items-center gap-1 bg-primary-100 text-primary-900 border border-primary-300 px-3 py-1 rounded-full text-xs font-semibold hover:bg-primary-200 dark:bg-primary-500/20 dark:text-primary-300 dark:border-primary-500/40"
-                    >
-                      <Tag className="h-3 w-3" />
-                      {tag}
-                    </Link>
-                    {user && (
-                      <TagFollowButton tag={{ _id: tag, name: tag, slug: tag, count: 0, followers: [] }} />
-                    )}
-                  </div>
-                ))}
+                {listing.tags.map((tag, i) => {
+                  const tagRef = tagRefByName[tag]
+                  return (
+                    <div key={i} className="flex items-center gap-1">
+                      <Link
+                        to={`/tag/${slugForTag(tag, tagRef)}`}
+                        className="flex items-center gap-1 bg-primary-100 text-primary-900 border border-primary-300 px-3 py-1 rounded-full text-xs font-semibold hover:bg-primary-200 dark:bg-primary-500/20 dark:text-primary-300 dark:border-primary-500/40"
+                      >
+                        <Tag className="h-3 w-3" />
+                        {tag}
+                      </Link>
+                      {user && tagRef && <TagFollowButton tag={tagRef} />}
+                    </div>
+                  )
+                })}
               </div>
             </div>
           )}

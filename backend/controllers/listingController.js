@@ -115,7 +115,15 @@ exports.getListing = async (req, res) => {
 
     await Listing.findByIdAndUpdate(req.params.id, { $inc: { views: 1 } });
 
-    res.json(listing);
+    const tagRefs = listing.tags && listing.tags.length
+      ? await Tag.find({ name: { $in: listing.tags } }).select('name slug count followers')
+      : [];
+
+    const isWishlisted = Boolean(
+      req.user && req.user.wishlist?.some((w) => w.toString() === listing._id.toString())
+    );
+
+    res.json({ ...listing.toObject(), tagRefs, isWishlisted });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

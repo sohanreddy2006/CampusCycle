@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { X, Plus, MapPin } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -10,6 +10,8 @@ import DomainSelect from '../components/common/DomainSelect'
 function CreateListing() {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const { id } = useParams()
+  const isEdit = Boolean(id)
   const [loading, setLoading] = useState(false)
   const [domains, setDomains] = useState([])
   const [selectedDomain, setSelectedDomain] = useState(null)
@@ -38,6 +40,41 @@ function CreateListing() {
   useEffect(() => {
     fetchDomains()
   }, [])
+
+  useEffect(() => {
+    if (!id) return
+    let cancelled = false
+    ;(async () => {
+      try {
+        const res = await api.get(`/listings/${id}`)
+        if (cancelled) return
+        const l = res.data
+        setFormData({
+          title: l.title || '',
+          description: l.description || '',
+          type: l.type || 'sell',
+          price: l.price ?? '',
+          rentPrice: l.rentPrice ?? '',
+          rentDuration: l.rentDuration || '',
+          deposit: l.deposit ?? '',
+          condition: l.condition || 'good',
+          availability: l.availability || '',
+          domain: l.domain?._id || l.domain || '',
+          category: l.category || '',
+          subcategory: l.subcategory || '',
+          tags: l.tags || [],
+          location: l.location || '',
+          photos: l.photos || [],
+        })
+      } catch (error) {
+        toast.error('Could not load listing')
+        navigate('/')
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [id, navigate])
 
   useEffect(() => {
     if (formData.domain) {
@@ -94,11 +131,13 @@ function CreateListing() {
 
     setLoading(true)
     try {
-      const res = await api.post('/listings', formData)
-      toast.success('Listing created successfully!')
+      const res = isEdit
+        ? await api.put(`/listings/${id}`, formData)
+        : await api.post('/listings', formData)
+      toast.success(isEdit ? 'Listing updated successfully!' : 'Listing created successfully!')
       navigate(`/listing/${res.data._id}`)
     } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to create listing')
+      toast.error(error.response?.data?.message || `Failed to ${isEdit ? 'update' : 'create'} listing`)
     } finally {
       setLoading(false)
     }
@@ -107,9 +146,13 @@ function CreateListing() {
   return (
     <div className="max-w-3xl mx-auto py-8 px-4 space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100">Post a Campus Resource</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100">
+          {isEdit ? 'Edit Campus Resource' : 'Post a Campus Resource'}
+        </h1>
         <p className="text-sm text-stone-500 dark:text-stone-400">
-          Sell, rent, lend, or donate items to verified students
+          {isEdit
+            ? 'Update the details of your listing'
+            : 'Sell, rent, lend, or donate items to verified students'}
         </p>
       </div>
 
@@ -384,7 +427,7 @@ function CreateListing() {
             Cancel
           </button>
           <button type="submit" disabled={loading} className="neo-btn-primary flex-1 py-3 px-4 text-sm">
-            {loading ? 'Creating...' : 'Create Listing'}
+            {loading ? (isEdit ? 'Saving...' : 'Creating...') : isEdit ? 'Save Changes' : 'Create Listing'}
           </button>
         </div>
       </form>

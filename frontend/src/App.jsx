@@ -74,6 +74,7 @@ function App() {
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/browse" element={<BrowseListings />} />
                   <Route path="/create-listing" element={<CreateListing />} />
+                  <Route path="/edit-listing/:id" element={<CreateListing />} />
                   <Route path="/listing/:id" element={<ListingDetail />} />
                   <Route path="/tag/:slug" element={<TagPage />} />
                   <Route path="/requests" element={<Requests />} />

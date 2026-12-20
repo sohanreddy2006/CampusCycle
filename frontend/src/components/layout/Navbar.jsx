@@ -73,6 +73,17 @@ function Navbar() {
     fetchDomains()
   }, [])
 
+  // Keep the wishlist badge in sync immediately after a toggle anywhere in the app.
+  useEffect(() => {
+    const onWishlistChanged = (event) => {
+      const count = event.detail?.count
+      if (typeof count === 'number') setWishlistCount(count)
+      else fetchWishlistCount()
+    }
+    window.addEventListener('wishlist:changed', onWishlistChanged)
+    return () => window.removeEventListener('wishlist:changed', onWishlistChanged)
+  }, [])
+
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (navRef.current && !navRef.current.contains(e.target)) {

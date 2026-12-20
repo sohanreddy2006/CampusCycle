@@ -41,6 +41,7 @@ function Messages() {
 
   const messagesEndRef = useRef(null)
   const activeIdRef = useRef(null)
+  const startedRef = useRef('')
 
   useEffect(() => {
     activeIdRef.current = activeId
@@ -69,6 +70,11 @@ function Messages() {
     const listingId = searchParams.get('listing')
     if (!userId) return
 
+    // Guard against React StrictMode double-invoking this effect.
+    const requestKey = `${userId}:${listingId || ''}`
+    if (startedRef.current === requestKey) return
+    startedRef.current = requestKey
+
     let cancelled = false
     ;(async () => {
       try {
@@ -86,6 +92,7 @@ function Messages() {
         setMobileThreadOpen(true)
         setSearchParams({}, { replace: true })
       } catch (error) {
+        startedRef.current = ''
         setListError('Could not start conversation')
       }
     })()

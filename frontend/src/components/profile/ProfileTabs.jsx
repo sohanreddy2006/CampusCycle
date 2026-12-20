@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
-import { Heart, Tag, Clock, Package } from 'lucide-react'
+import { Heart, Tag, Clock, Package, Trash2 } from 'lucide-react'
 import api from '../../utils/api'
 import { formatDate, formatRupees, getStatusColor, getTypeColor } from '../../utils/helpers'
 import { Link, useSearchParams } from 'react-router-dom'
+import toast from 'react-hot-toast'
 
 function ProfileTabs({ userId }) {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -107,30 +108,56 @@ function ProfileTabs({ userId }) {
     </div>
   )
 
+  const removeFromWishlist = async (listingId) => {
+    try {
+      const res = await api.post(`/users/wishlist/${listingId}`)
+      setWishlist((prev) => prev.filter((item) => item._id !== listingId))
+      window.dispatchEvent(
+        new CustomEvent('wishlist:changed', {
+          detail: { count: Array.isArray(res.data.wishlist) ? res.data.wishlist.length : undefined },
+        })
+      )
+      toast.success('Removed from wishlist')
+    } catch (error) {
+      toast.error('Could not remove item')
+    }
+  }
+
   const renderWishlist = () => (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       {wishlist.map((listing) => (
-        <Link key={listing._id} to={`/listing/${listing._id}`} className="neo-card-interactive overflow-hidden">
-          <div className="h-40 bg-stone-100 border-b-2 border-stone-900 dark:bg-stone-800 dark:border-stone-700">
-            {listing.photos?.[0] ? (
-              <img src={listing.photos[0]} alt={listing.title} className="w-full h-full object-cover" />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-stone-400 dark:text-stone-500">
-                <Package className="h-12 w-12" />
-              </div>
-            )}
-          </div>
-          <div className="p-4">
-            <h3 className="font-bold text-stone-900 truncate dark:text-stone-100">{listing.title}</h3>
-            <p className="text-sm font-bold text-primary-600 mt-1 dark:text-primary-400">
-              {listing.type === 'donate'
-                ? 'Free'
-                : listing.type === 'lend'
-                  ? 'Free Lend'
-                  : formatRupees(listing.price)}
-            </p>
-          </div>
-        </Link>
+        <div key={listing._id} className="neo-card-interactive overflow-hidden relative">
+          <Link to={`/listing/${listing._id}`} className="block">
+            <div className="h-40 bg-stone-100 border-b-2 border-stone-900 dark:bg-stone-800 dark:border-stone-700">
+              {listing.photos?.[0] ? (
+                <img src={listing.photos[0]} alt={listing.title} className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-stone-400 dark:text-stone-500">
+                  <Package className="h-12 w-12" />
+                </div>
+              )}
+            </div>
+            <div className="p-4">
+              <h3 className="font-bold text-stone-900 truncate dark:text-stone-100">{listing.title}</h3>
+              <p className="text-sm font-bold text-primary-600 mt-1 dark:text-primary-400">
+                {listing.type === 'donate'
+                  ? 'Free'
+                  : listing.type === 'lend'
+                    ? 'Free Lend'
+                    : formatRupees(listing.price)}
+              </p>
+            </div>
+          </Link>
+          <button
+            type="button"
+            onClick={() => removeFromWishlist(listing._id)}
+            className="absolute top-2 right-2 p-1.5 rounded-lg bg-white/95 border-2 border-stone-900 text-red-600 shadow-neo-sm hover:bg-red-50 dark:bg-slate-900/95 dark:border-slate-600 dark:text-red-400"
+            aria-label={`Remove ${listing.title} from wishlist`}
+            title="Remove from wishlist"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+        </div>
       ))}
     </div>
   )

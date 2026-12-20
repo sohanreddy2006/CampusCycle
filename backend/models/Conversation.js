@@ -6,6 +6,11 @@ const conversationSchema = new mongoose.Schema({
     ref: 'User',
     required: true,
   }],
+  // Deterministic key for the participant pair: one thread per pair.
+  key: {
+    type: String,
+    index: { unique: true, sparse: true },
+  },
   listing: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Listing',

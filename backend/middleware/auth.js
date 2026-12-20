@@ -21,6 +21,20 @@ const protect = async (req, res, next) => {
   }
 };
 
+// Attaches req.user when a valid token is present, but never blocks the request.
+const optionalAuth = async (req, res, next) => {
+  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+    try {
+      const token = req.headers.authorization.split(' ')[1];
+      const decoded = jwt.verify(token, config.JWT_SECRET);
+      req.user = await User.findById(decoded.id).select('-password');
+    } catch (error) {
+      // Ignore invalid tokens for public endpoints.
+    }
+  }
+  next();
+};
+
 const admin = (req, res, next) => {
   if (req.user && (req.user.role === 'admin' || req.user.role === 'moderator')) {
     next();
@@ -29,4 +43,4 @@ const admin = (req, res, next) => {
   }
 };
 
-module.exports = { protect, admin };
+module.exports = { protect, optionalAuth, admin };

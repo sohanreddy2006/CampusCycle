@@ -62,32 +62,58 @@ exports.openConversation = async (req, res) => {
     if (userId.toString() === req.user._id.toString()) {
       return res.status(400).json({ message: 'Cannot start a conversation with yourself' });
     }
+    if (!mongoose.isValidObjectId(userId)) {
+      return res.status(400).json({ message: 'Invalid userId' });
+    }
+    if (listingId && !mongoose.isValidObjectId(listingId)) {
+      return res.status(400).json({ message: 'Invalid listingId' });
+    }
 
     const other = await User.findById(userId).select('name avatar');
     if (!other) {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    const query = { participants: { $all: [req.user._id, userId] } };
-    if (listingId) query.listing = listingId;
+    // One thread per participant pair, regardless of which listing started it.
+    const key = [req.user._id.toString(), userId.toString()].sort().join('_');
 
-    let conversation = await Conversation.findOne(query)
-      .populate('participants', 'name avatar')
-      .populate('listing', 'title photos type price status');
+    const populate = (query) =>
+      query
+        .populate('participants', 'name avatar')
+        .populate('listing', 'title photos type price status');
 
-    if (conversation) {
-      return res.json(conversation);
+    let conversation = await populate(Conversation.findOne({ key }));
+
+    if (!conversation) {
+      try {
+        conversation = await populate(
+          Conversation.findOneAndUpdate(
+            { key },
+            {
+              $setOnInsert: {
+                key,
+                participants: [req.user._id, userId],
+                ...(listingId ? { listing: listingId } : {}),
+              },
+            },
+            { upsert: true, new: true, setDefaultsOnInsert: true }
+          )
+        );
+      } catch (error) {
+        // Concurrent inserts: the unique key won, re-read it.
+        if (error && error.code === 11000) {
+          conversation = await populate(Conversation.findOne({ key }));
+        } else {
+          throw error;
+        }
+      }
     }
 
-    conversation = await Conversation.create({
-      participants: [req.user._id, userId],
-      ...(listingId ? { listing: listingId } : {}),
-    });
-    conversation = await Conversation.findById(conversation._id)
-      .populate('participants', 'name avatar')
-      .populate('listing', 'title photos type price status');
+    if (!conversation) {
+      return res.status(500).json({ message: 'Could not open conversation' });
+    }
 
-    res.status(201).json(conversation);
+    res.json(conversation);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }

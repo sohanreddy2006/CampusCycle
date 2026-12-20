@@ -1,6 +1,7 @@
 const Tag = require('../models/Tag');
 const User = require('../models/User');
 const Listing = require('../models/Listing');
+const mongoose = require('mongoose');
 
 exports.getPopularTags = async (req, res) => {
   try {
@@ -36,6 +37,10 @@ exports.getTagBySlug = async (req, res) => {
 
 exports.toggleFollow = async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid tag id' });
+    }
+
     const tag = await Tag.findById(req.params.id);
     if (!tag) {
       return res.status(404).json({ message: 'Tag not found' });

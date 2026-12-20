@@ -31,6 +31,7 @@ exports.register = async (req, res) => {
         role: user.role,
         verified: user.verified,
         avatar: user.avatar,
+        wishlist: user.wishlist,
       },
     });
   } catch (error) {
@@ -66,6 +67,7 @@ exports.login = async (req, res) => {
         verified: user.verified,
         avatar: user.avatar,
         reputation: user.reputation,
+        wishlist: user.wishlist,
       },
     });
   } catch (error) {
