@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { Upload, X, Plus, MapPin } from 'lucide-react'
+import { X, Plus, MapPin } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../utils/api'
 import { LISTING_TYPES, CONDITIONS, CAMPUS_LOCATIONS } from '../utils/constants'
+import DomainSelect from '../components/common/DomainSelect'
 
 function CreateListing() {
   const { user } = useAuth()
@@ -40,7 +41,7 @@ function CreateListing() {
 
   useEffect(() => {
     if (formData.domain) {
-      const domain = domains.find(d => String(d._id) === String(formData.domain))
+      const domain = domains.find((d) => String(d._id) === String(formData.domain))
       setSelectedDomain(domain)
       setCategories(domain?.categories || [])
     }
@@ -57,7 +58,7 @@ function CreateListing() {
 
   const handleChange = (e) => {
     const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
+    setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
   const handleTagKeyDown = (e) => {
@@ -65,16 +66,16 @@ function CreateListing() {
       e.preventDefault()
       const tag = tagInput.trim().toLowerCase()
       if (tag && !formData.tags.includes(tag)) {
-        setFormData(prev => ({ ...prev, tags: [...prev.tags, tag] }))
+        setFormData((prev) => ({ ...prev, tags: [...prev.tags, tag] }))
       }
       setTagInput('')
     }
   }
 
   const removeTag = (tagToRemove) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      tags: prev.tags.filter(t => t !== tagToRemove),
+      tags: prev.tags.filter((t) => t !== tagToRemove),
     }))
   }
 
@@ -87,7 +88,7 @@ function CreateListing() {
     }
 
     if ((formData.type === 'sell' || formData.type === 'rent') && !formData.price) {
-      toast.error('Please set a price')
+      toast.error('Please set a price in ₹')
       return
     }
 
@@ -104,85 +105,90 @@ function CreateListing() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto py-8 px-4">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6 dark:text-gray-100">Create New Listing</h1>
+    <div className="max-w-3xl mx-auto py-8 px-4 space-y-6">
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100">Post a Campus Resource</h1>
+        <p className="text-sm text-stone-500 dark:text-stone-400">
+          Sell, rent, lend, or donate items to verified students
+        </p>
+      </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Basic Info */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 dark:bg-gray-800 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4 dark:text-gray-100">Basic Information</h2>
+        <div className="neo-card p-6 space-y-4">
+          <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">Basic Information</h2>
 
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Title *</label>
-              <input
-                type="text"
-                name="title"
-                value={formData.title}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
-                placeholder="What are you selling?"
-                required
-              />
-            </div>
+          <div>
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Title *</label>
+            <input
+              type="text"
+              name="title"
+              value={formData.title}
+              onChange={handleChange}
+              className="neo-input w-full px-4 py-2.5 text-sm"
+              placeholder="e.g., Casio fx-991EX Calculator, Arduino Uno Kit"
+              required
+            />
+          </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Description *</label>
-              <textarea
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                rows={4}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100 resize-none"
-                placeholder="Describe your item in detail..."
-                required
-              />
-            </div>
+          <div>
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Description *</label>
+            <textarea
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              rows={4}
+              className="neo-input w-full px-4 py-2.5 text-sm resize-none"
+              placeholder="Describe condition, included accessories, and usage..."
+              required
+            />
+          </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Photos</label>
-              <div className="flex gap-2 flex-wrap">
-                {formData.photos.map((photo, i) => (
-                  <div key={i} className="relative w-20 h-20">
-                    <img src={photo} alt="" className="w-full h-full object-cover rounded-lg" />
-                    <button
-                      type="button"
-                      onClick={() => setFormData(prev => ({
+          <div>
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Photos</label>
+            <div className="flex gap-2.5 flex-wrap">
+              {formData.photos.map((photo, i) => (
+                <div key={i} className="relative w-20 h-20">
+                  <img src={photo} alt="" className="w-full h-full object-cover rounded-lg border-2 border-stone-900" />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormData((prev) => ({
                         ...prev,
                         photos: prev.photos.filter((_, j) => j !== i),
-                      }))}
-                      className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </div>
-                ))}
-                <button
-                  type="button"
-                  className="w-20 h-20 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center text-gray-400 hover:border-primary-500 hover:text-primary-500 dark:border-gray-600 dark:text-gray-500"
-                >
-                  <Plus className="h-6 w-6" />
-                </button>
-              </div>
-              <p className="text-xs text-gray-500 mt-1 dark:text-gray-400">Image upload coming soon</p>
+                      }))
+                    }
+                    className="absolute -top-2 -right-2 w-5 h-5 bg-red-600 text-white rounded-full flex items-center justify-center border border-stone-900"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                className="w-20 h-20 border-2 border-dashed border-stone-400 rounded-lg flex items-center justify-center text-stone-400 hover:border-primary-600 hover:text-primary-600 dark:border-stone-600 dark:text-stone-500"
+              >
+                <Plus className="h-6 w-6" />
+              </button>
             </div>
+            <p className="text-xs text-stone-500 mt-1.5 dark:text-stone-400">Image upload coming soon</p>
           </div>
         </div>
 
         {/* Listing Type & Price */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 dark:bg-gray-800 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4 dark:text-gray-100">Listing Type & Pricing</h2>
+        <div className="neo-card p-6 space-y-4">
+          <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">Listing Type &amp; Pricing (₹)</h2>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-            {LISTING_TYPES.map(type => (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {LISTING_TYPES.map((type) => (
               <button
                 key={type.value}
                 type="button"
-                onClick={() => setFormData(prev => ({ ...prev, type: type.value }))}
-                className={`py-3 px-4 border rounded-lg font-medium transition-colors ${
+                onClick={() => setFormData((prev) => ({ ...prev, type: type.value }))}
+                className={`py-2.5 px-4 border-2 rounded-lg font-semibold text-sm transition-all ${
                   formData.type === type.value
-                    ? 'bg-primary-600 text-white border-primary-600'
-                    : 'border-gray-300 text-gray-700 hover:border-primary-500 dark:border-gray-600 dark:text-gray-300'
+                    ? 'bg-primary-600 text-white border-stone-900 shadow-neo-sm dark:bg-primary-500 dark:text-stone-950 dark:border-stone-950'
+                    : 'bg-white border-stone-900 text-stone-700 hover:bg-stone-100 dark:bg-stone-800 dark:border-stone-600 dark:text-stone-300'
                 }`}
               >
                 {type.label}
@@ -190,21 +196,21 @@ function CreateListing() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
             {(formData.type === 'sell' || formData.type === 'rent') && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Price *</label>
+                <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Price (₹) *</label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">$</span>
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-stone-500 dark:text-stone-400">₹</span>
                   <input
                     type="number"
                     name="price"
                     value={formData.price}
                     onChange={handleChange}
-                    className="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
-                    placeholder="0.00"
+                    className="neo-input w-full pl-8 pr-4 py-2 text-sm"
+                    placeholder="0"
                     min="0"
-                    step="0.01"
+                    step="1"
                     required
                   />
                 </div>
@@ -214,43 +220,43 @@ function CreateListing() {
             {formData.type === 'rent' && (
               <>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Rent Price/Day</label>
+                  <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Rent Price / Day (₹)</label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">$</span>
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-stone-500 dark:text-stone-400">₹</span>
                     <input
                       type="number"
                       name="rentPrice"
                       value={formData.rentPrice}
                       onChange={handleChange}
-                      className="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
-                      placeholder="0.00"
+                      className="neo-input w-full pl-8 pr-4 py-2 text-sm"
+                      placeholder="0"
                       min="0"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Duration</label>
+                  <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Duration</label>
                   <input
                     type="text"
                     name="rentDuration"
                     value={formData.rentDuration}
                     onChange={handleChange}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
-                    placeholder="e.g., 1 week, 1 month"
+                    className="neo-input w-full px-4 py-2 text-sm"
+                    placeholder="e.g., 1 week, 1 semester"
                   />
                 </div>
               </>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Condition *</label>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Condition *</label>
               <select
                 name="condition"
                 value={formData.condition}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
+                className="neo-input w-full px-4 py-2 text-sm"
               >
-                {CONDITIONS.map(c => (
+                {CONDITIONS.map((c) => (
                   <option key={c.value} value={c.value}>{c.label}</option>
                 ))}
               </select>
@@ -258,16 +264,16 @@ function CreateListing() {
 
             {formData.type === 'rent' && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Deposit</label>
+                <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Refundable Deposit (₹)</label>
                 <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">$</span>
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-stone-500 dark:text-stone-400">₹</span>
                   <input
                     type="number"
                     name="deposit"
                     value={formData.deposit}
                     onChange={handleChange}
-                    className="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
-                    placeholder="0.00"
+                    className="neo-input w-full pl-8 pr-4 py-2 text-sm"
+                    placeholder="0"
                     min="0"
                   />
                 </div>
@@ -277,54 +283,48 @@ function CreateListing() {
         </div>
 
         {/* Domain & Category */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 dark:bg-gray-800 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4 dark:text-gray-100">Category</h2>
+        <div className="neo-card p-6 space-y-4">
+          <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">Category</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Domain</label>
-              <select
-                name="domain"
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Domain</label>
+              <DomainSelect
+                domains={domains}
                 value={formData.domain}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
-              >
-                <option value="">Select domain</option>
-                {domains.map(d => (
-                  <option key={d._id} value={d._id}>{d.icon} {d.name}</option>
-                ))}
-              </select>
+                onChange={(val) => handleChange({ target: { name: 'domain', value: val } })}
+              />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Category</label>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Category</label>
               <select
                 name="category"
                 value={formData.category}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
+                className="neo-input w-full px-4 py-2 text-sm disabled:opacity-50"
                 disabled={!formData.domain}
               >
                 <option value="">Select category</option>
-                {categories.map(c => (
+                {categories.map((c) => (
                   <option key={c.slug} value={c.name}>{c.name}</option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Subcategory</label>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Subcategory</label>
               <select
                 name="subcategory"
                 value={formData.subcategory}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
+                className="neo-input w-full px-4 py-2 text-sm disabled:opacity-50"
                 disabled={!formData.category}
               >
                 <option value="">Select subcategory</option>
                 {categories
-                  .find(c => c.name === formData.category)
-                  ?.items?.map(item => (
+                  .find((c) => c.name === formData.category)
+                  ?.items?.map((item) => (
                     <option key={item.slug} value={item.name}>{item.name}</option>
                   ))}
               </select>
@@ -333,67 +333,57 @@ function CreateListing() {
         </div>
 
         {/* Tags & Location */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 dark:bg-gray-800 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4 dark:text-gray-100">Tags & Location</h2>
+        <div className="neo-card p-6 space-y-4">
+          <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">Tags &amp; Pickup Location</h2>
 
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Tags</label>
+          <div>
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Tags</label>
+            {formData.tags.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-2">
-                {formData.tags.map(tag => (
-                  <span key={tag} className="flex items-center gap-1 bg-primary-100 text-primary-700 px-3 py-1 rounded-full text-sm">
+                {formData.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="flex items-center gap-1 bg-primary-100 text-primary-900 border border-primary-300 px-3 py-1 rounded-full text-xs font-semibold dark:bg-primary-500/20 dark:text-primary-300"
+                  >
                     #{tag}
-                    <button type="button" onClick={() => removeTag(tag)} className="hover:text-primary-900">
+                    <button type="button" onClick={() => removeTag(tag)} className="hover:opacity-75">
                       <X className="h-3 w-3" />
                     </button>
                   </span>
                 ))}
               </div>
-              <input
-                type="text"
-                value={tagInput}
-                onChange={(e) => setTagInput(e.target.value)}
-                onKeyDown={handleTagKeyDown}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
-                placeholder="Type a tag and press Enter"
-              />
-              <p className="text-xs text-gray-500 mt-1 dark:text-gray-400">Press Enter or comma to add tag</p>
-            </div>
+            )}
+            <input
+              type="text"
+              value={tagInput}
+              onChange={(e) => setTagInput(e.target.value)}
+              onKeyDown={handleTagKeyDown}
+              className="neo-input w-full px-4 py-2 text-sm"
+              placeholder="Type a tag and press Enter"
+            />
+            <p className="text-xs text-stone-500 mt-1 dark:text-stone-400">Press Enter or comma to add tag</p>
+          </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">
-                <MapPin className="h-4 w-4 inline mr-1" />
-                Pickup Location
-              </label>
-              <select
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
-              >
-                <option value="">Select pickup location</option>
-                {CAMPUS_LOCATIONS.map(loc => (
-                  <option key={loc} value={loc}>{loc}</option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">
+              <MapPin className="h-4 w-4 inline mr-1" />
+              Pickup Location
+            </label>
+            <select name="location" value={formData.location} onChange={handleChange} className="neo-input w-full px-4 py-2 text-sm">
+              <option value="">Select pickup location</option>
+              {CAMPUS_LOCATIONS.map((loc) => (
+                <option key={loc} value={loc}>{loc}</option>
+              ))}
+            </select>
           </div>
         </div>
 
         {/* Submit */}
         <div className="flex gap-4">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="flex-1 py-3 px-4 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
-          >
+          <button type="button" onClick={() => navigate(-1)} className="neo-btn-secondary flex-1 py-3 px-4 text-sm">
             Cancel
           </button>
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex-1 py-3 px-4 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 disabled:opacity-50"
-          >
+          <button type="submit" disabled={loading} className="neo-btn-primary flex-1 py-3 px-4 text-sm">
             {loading ? 'Creating...' : 'Create Listing'}
           </button>
         </div>

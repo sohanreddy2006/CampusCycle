@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import ProfileCard from '../components/profile/ProfileCard'
 import ProfileEdit from '../components/profile/ProfileEdit'
@@ -19,22 +20,23 @@ function Profile() {
 
   if (!user) {
     return (
-      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-2 dark:text-gray-100">Not Logged In</h2>
-          <p className="text-gray-500 dark:text-gray-400">Please log in to view your profile</p>
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4">
+        <div className="neo-card p-8 text-center space-y-3">
+          <h2 className="text-2xl font-bold text-stone-900 dark:text-stone-100">Not Logged In</h2>
+          <p className="text-sm text-stone-500 dark:text-stone-400">Please log in to view your profile</p>
+          <Link to="/login" className="neo-btn-primary px-4 py-2 text-sm">
+            Login
+          </Link>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="max-w-4xl mx-auto py-8 px-4">
+    <div className="max-w-4xl mx-auto py-8 px-4 space-y-8">
       <ProfileCard user={user} onEdit={() => setShowEditModal(true)} />
 
-      <div className="mt-8">
-        <ProfileTabs userId={user._id} />
-      </div>
+      <ProfileTabs userId={user._id} />
 
       {showEditModal && (
         <ProfileEdit

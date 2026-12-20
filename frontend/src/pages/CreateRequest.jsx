@@ -5,6 +5,7 @@ import { X, Calendar } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../utils/api'
 import { REQUEST_TYPES } from '../utils/constants'
+import DomainSelect from '../components/common/DomainSelect'
 
 function CreateRequest() {
   const { user } = useAuth()
@@ -32,7 +33,7 @@ function CreateRequest() {
 
   useEffect(() => {
     if (formData.domain) {
-      const domain = domains.find(d => String(d._id) === String(formData.domain))
+      const domain = domains.find((d) => String(d._id) === String(formData.domain))
       setCategories(domain?.categories || [])
     }
   }, [formData.domain, domains])
@@ -48,7 +49,7 @@ function CreateRequest() {
 
   const handleChange = (e) => {
     const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
+    setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
   const handleTagKeyDown = (e) => {
@@ -56,16 +57,16 @@ function CreateRequest() {
       e.preventDefault()
       const tag = tagInput.trim().toLowerCase()
       if (tag && !formData.tags.includes(tag)) {
-        setFormData(prev => ({ ...prev, tags: [...prev.tags, tag] }))
+        setFormData((prev) => ({ ...prev, tags: [...prev.tags, tag] }))
       }
       setTagInput('')
     }
   }
 
   const removeTag = (tagToRemove) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      tags: prev.tags.filter(t => t !== tagToRemove),
+      tags: prev.tags.filter((t) => t !== tagToRemove),
     }))
   }
 
@@ -90,25 +91,27 @@ function CreateRequest() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto py-8 px-4">
-      <h1 className="text-2xl font-bold text-gray-900 mb-2 dark:text-gray-100">Create a Request</h1>
-      <p className="text-gray-500 mb-6 dark:text-gray-400">Let other students know what you need</p>
+    <div className="max-w-3xl mx-auto py-8 px-4 space-y-6">
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100">Create a Request</h1>
+        <p className="text-sm text-stone-500 dark:text-stone-400">Let other students know what resource you need</p>
+      </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Request Type */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 dark:bg-gray-800 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4 dark:text-gray-100">What do you need?</h2>
+        <div className="neo-card p-6 space-y-4">
+          <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">What do you need?</h2>
 
-          <div className="grid grid-cols-3 gap-3 mb-4">
-            {REQUEST_TYPES.map(type => (
+          <div className="grid grid-cols-3 gap-3">
+            {REQUEST_TYPES.map((type) => (
               <button
                 key={type.value}
                 type="button"
-                onClick={() => setFormData(prev => ({ ...prev, type: type.value }))}
-                className={`py-3 px-4 border rounded-lg font-medium transition-colors ${
+                onClick={() => setFormData((prev) => ({ ...prev, type: type.value }))}
+                className={`py-2.5 px-4 border-2 rounded-lg font-semibold text-sm transition-all ${
                   formData.type === type.value
-                    ? 'bg-primary-600 text-white border-primary-600'
-                    : 'border-gray-300 text-gray-700 hover:border-primary-500 dark:border-gray-600 dark:text-gray-300'
+                    ? 'bg-primary-600 text-white border-stone-900 shadow-neo-sm dark:bg-primary-500 dark:text-stone-950 dark:border-stone-950'
+                    : 'bg-white border-stone-900 text-stone-700 hover:bg-stone-100 dark:bg-stone-800 dark:border-stone-600 dark:text-stone-300'
                 }`}
               >
                 {type.label}
@@ -116,41 +119,39 @@ function CreateRequest() {
             ))}
           </div>
 
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Item Name *</label>
-              <input
-                type="text"
-                name="title"
-                value={formData.title}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
-                placeholder="e.g., Arduino Uno, Lab Coat, Scientific Calculator"
-                required
-              />
-            </div>
+          <div>
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Item Name *</label>
+            <input
+              type="text"
+              name="title"
+              value={formData.title}
+              onChange={handleChange}
+              className="neo-input w-full px-4 py-2.5 text-sm"
+              placeholder="e.g., Arduino Uno, Lab Coat, Scientific Calculator"
+              required
+            />
+          </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Description</label>
-              <textarea
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                rows={3}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100 resize-none"
-                placeholder="Any additional details about what you need..."
-              />
-            </div>
+          <div>
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Description</label>
+            <textarea
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              rows={3}
+              className="neo-input w-full px-4 py-2.5 text-sm resize-none"
+              placeholder="Any additional details about what you need..."
+            />
           </div>
         </div>
 
         {/* Timing */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 dark:bg-gray-800 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4 dark:text-gray-100">When do you need it?</h2>
+        <div className="neo-card p-6 space-y-4">
+          <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">When do you need it?</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">
                 <Calendar className="h-4 w-4 inline mr-1" />
                 Needed By
               </label>
@@ -159,19 +160,19 @@ function CreateRequest() {
                 name="requiredDate"
                 value={formData.requiredDate}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
+                className="neo-input w-full px-4 py-2 text-sm"
               />
             </div>
 
             {formData.type !== 'buy' && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Duration</label>
+                <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Duration</label>
                 <input
                   type="text"
                   name="duration"
                   value={formData.duration}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
+                  className="neo-input w-full px-4 py-2 text-sm"
                   placeholder="e.g., 2 weeks, 1 semester"
                 />
               </div>
@@ -180,36 +181,30 @@ function CreateRequest() {
         </div>
 
         {/* Category & Tags */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 dark:bg-gray-800 dark:border-gray-700">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4 dark:text-gray-100">Category & Tags</h2>
+        <div className="neo-card p-6 space-y-4">
+          <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">Category &amp; Tags</h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Domain</label>
-              <select
-                name="domain"
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Domain</label>
+              <DomainSelect
+                domains={domains}
                 value={formData.domain}
-                onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
-              >
-                <option value="">Select domain</option>
-                {domains.map(d => (
-                  <option key={d._id} value={d._id}>{d.icon} {d.name}</option>
-                ))}
-              </select>
+                onChange={(val) => handleChange({ target: { name: 'domain', value: val } })}
+              />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Category</label>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Category</label>
               <select
                 name="category"
                 value={formData.category}
                 onChange={handleChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
+                className="neo-input w-full px-4 py-2 text-sm disabled:opacity-50"
                 disabled={!formData.domain}
               >
                 <option value="">Select category</option>
-                {categories.map(c => (
+                {categories.map((c) => (
                   <option key={c.slug} value={c.name}>{c.name}</option>
                 ))}
               </select>
@@ -217,43 +212,40 @@ function CreateRequest() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-300">Tags</label>
-            <div className="flex flex-wrap gap-2 mb-2">
-              {formData.tags.map(tag => (
-                <span key={tag} className="flex items-center gap-1 bg-primary-100 text-primary-700 px-3 py-1 rounded-full text-sm">
-                  #{tag}
-                  <button type="button" onClick={() => removeTag(tag)} className="hover:text-primary-900">
-                    <X className="h-3 w-3" />
-                  </button>
-                </span>
-              ))}
-            </div>
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Tags</label>
+            {formData.tags.length > 0 && (
+              <div className="flex flex-wrap gap-2 mb-2">
+                {formData.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="flex items-center gap-1 bg-primary-100 text-primary-900 border border-primary-300 px-3 py-1 rounded-full text-xs font-semibold dark:bg-primary-500/20 dark:text-primary-300"
+                  >
+                    #{tag}
+                    <button type="button" onClick={() => removeTag(tag)} className="hover:opacity-75">
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
             <input
               type="text"
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
               onKeyDown={handleTagKeyDown}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100"
+              className="neo-input w-full px-4 py-2 text-sm"
               placeholder="Type a tag and press Enter"
             />
-            <p className="text-xs text-gray-500 mt-1 dark:text-gray-400">Helps others find your request</p>
+            <p className="text-xs text-stone-500 mt-1 dark:text-stone-400">Helps others find your request</p>
           </div>
         </div>
 
         {/* Submit */}
         <div className="flex gap-4">
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            className="flex-1 py-3 px-4 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700"
-          >
+          <button type="button" onClick={() => navigate(-1)} className="neo-btn-secondary flex-1 py-3 px-4 text-sm">
             Cancel
           </button>
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex-1 py-3 px-4 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 disabled:opacity-50"
-          >
+          <button type="submit" disabled={loading} className="neo-btn-primary flex-1 py-3 px-4 text-sm">
             {loading ? 'Creating...' : 'Create Request'}
           </button>
         </div>

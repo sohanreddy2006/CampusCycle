@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
-import { Heart, Tag, Clock, Package, ExternalLink } from 'lucide-react'
+import { Heart, Tag, Clock, Package } from 'lucide-react'
 import api from '../../utils/api'
-import { formatDate, getStatusColor } from '../../utils/helpers'
-import { Link } from 'react-router-dom'
+import { formatDate, formatRupees, getStatusColor, getTypeColor } from '../../utils/helpers'
+import { Link, useSearchParams } from 'react-router-dom'
 
 function ProfileTabs({ userId }) {
-  const [activeTab, setActiveTab] = useState('listings')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const initialTab = searchParams.get('tab') || 'listings'
+  const [activeTab, setActiveTab] = useState(initialTab)
   const [listings, setListings] = useState([])
   const [wishlist, setWishlist] = useState([])
   const [following, setFollowing] = useState([])
@@ -20,29 +22,45 @@ function ProfileTabs({ userId }) {
   ]
 
   useEffect(() => {
+    const paramTab = searchParams.get('tab')
+    if (paramTab && tabs.some((t) => t.id === paramTab)) {
+      setActiveTab(paramTab)
+    }
+  }, [searchParams])
+
+  useEffect(() => {
     fetchData()
   }, [activeTab])
+
+  const handleTabChange = (tabId) => {
+    setActiveTab(tabId)
+    setSearchParams({ tab: tabId }, { replace: true })
+  }
 
   const fetchData = async () => {
     setLoading(true)
     try {
       switch (activeTab) {
-        case 'listings':
+        case 'listings': {
           const listingsRes = await api.get('/users/me/listings')
           setListings(listingsRes.data)
           break
-        case 'wishlist':
+        }
+        case 'wishlist': {
           const wishlistRes = await api.get('/users/me/wishlist')
           setWishlist(wishlistRes.data)
           break
-        case 'following':
+        }
+        case 'following': {
           const followingRes = await api.get('/users/me/following')
           setFollowing(followingRes.data)
           break
-        case 'history':
+        }
+        case 'history': {
           const historyRes = await api.get('/users/me/history')
           setHistory(historyRes.data)
           break
+        }
       }
     } catch (error) {
       console.error('Error fetching data:', error)
@@ -54,37 +72,34 @@ function ProfileTabs({ userId }) {
   const renderListings = (items) => (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       {items.map((listing) => (
-        <Link
-          key={listing._id}
-          to={`/listing/${listing._id}`}
-          className="bg-white border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition-shadow dark:bg-gray-800 dark:border-gray-700"
-        >
-          <div className="h-40 bg-gray-100 dark:bg-gray-700">
+        <Link key={listing._id} to={`/listing/${listing._id}`} className="neo-card-interactive overflow-hidden">
+          <div className="h-40 bg-stone-100 border-b-2 border-stone-900 dark:bg-stone-800 dark:border-stone-700">
             {listing.photos?.[0] ? (
               <img src={listing.photos[0]} alt={listing.title} className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-400 dark:text-gray-500">
+              <div className="w-full h-full flex items-center justify-center text-stone-400 dark:text-stone-500">
                 <Package className="h-12 w-12" />
               </div>
             )}
           </div>
-          <div className="p-4">
-            <div className="flex items-center justify-between mb-2">
-              <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${
-                listing.type === 'sell' ? 'bg-blue-100 text-blue-800' :
-                listing.type === 'rent' ? 'bg-purple-100 text-purple-800' :
-                listing.type === 'lend' ? 'bg-green-100 text-green-800' :
-                'bg-pink-100 text-pink-800'
-              }`}>
+          <div className="p-4 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className={`px-2.5 py-0.5 text-xs font-bold rounded-full ${getTypeColor(listing.type)}`}>
                 {listing.type.charAt(0).toUpperCase() + listing.type.slice(1)}
               </span>
-              <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${getStatusColor(listing.status)}`}>
+              <span className={`px-2.5 py-0.5 text-xs font-bold rounded-full ${getStatusColor(listing.status)}`}>
                 {listing.status.charAt(0).toUpperCase() + listing.status.slice(1)}
               </span>
             </div>
-            <h3 className="font-medium text-gray-900 truncate dark:text-gray-100">{listing.title}</h3>
-            <p className="text-sm text-gray-500 mt-1 dark:text-gray-400">
-              {listing.type === 'donate' ? 'Free' : `$${listing.price}`}
+            <h3 className="font-bold text-stone-900 truncate dark:text-stone-100">{listing.title}</h3>
+            <p className="text-sm font-bold text-primary-600 dark:text-primary-400">
+              {listing.type === 'donate'
+                ? 'Free'
+                : listing.type === 'lend'
+                  ? 'Free Lend'
+                  : listing.type === 'rent'
+                    ? `${formatRupees(listing.rentPrice || listing.price)}/day`
+                    : formatRupees(listing.price)}
             </p>
           </div>
         </Link>
@@ -95,24 +110,24 @@ function ProfileTabs({ userId }) {
   const renderWishlist = () => (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       {wishlist.map((listing) => (
-        <Link
-          key={listing._id}
-          to={`/listing/${listing._id}`}
-          className="bg-white border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition-shadow dark:bg-gray-800 dark:border-gray-700"
-        >
-          <div className="h-40 bg-gray-100 dark:bg-gray-700">
+        <Link key={listing._id} to={`/listing/${listing._id}`} className="neo-card-interactive overflow-hidden">
+          <div className="h-40 bg-stone-100 border-b-2 border-stone-900 dark:bg-stone-800 dark:border-stone-700">
             {listing.photos?.[0] ? (
               <img src={listing.photos[0]} alt={listing.title} className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-400 dark:text-gray-500">
+              <div className="w-full h-full flex items-center justify-center text-stone-400 dark:text-stone-500">
                 <Package className="h-12 w-12" />
               </div>
             )}
           </div>
           <div className="p-4">
-            <h3 className="font-medium text-gray-900 truncate dark:text-gray-100">{listing.title}</h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
-              {listing.type === 'donate' ? 'Free' : `$${listing.price}`}
+            <h3 className="font-bold text-stone-900 truncate dark:text-stone-100">{listing.title}</h3>
+            <p className="text-sm font-bold text-primary-600 mt-1 dark:text-primary-400">
+              {listing.type === 'donate'
+                ? 'Free'
+                : listing.type === 'lend'
+                  ? 'Free Lend'
+                  : formatRupees(listing.price)}
             </p>
           </div>
         </Link>
@@ -123,17 +138,13 @@ function ProfileTabs({ userId }) {
   const renderFollowing = () => (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       {following.map((tag) => (
-        <Link
-          key={tag._id}
-          to={`/tag/${tag.slug}`}
-          className="bg-white border border-gray-100 rounded-xl p-4 hover:shadow-md transition-shadow flex items-center gap-3 dark:bg-gray-800 dark:border-gray-700"
-        >
-          <div className="w-10 h-10 bg-primary-100 text-primary-600 rounded-lg flex items-center justify-center">
+        <Link key={tag._id} to={`/tag/${tag.slug}`} className="neo-card-interactive p-4 flex items-center gap-3">
+          <div className="w-10 h-10 bg-primary-100 text-primary-800 border-2 border-stone-900 rounded-lg flex items-center justify-center dark:bg-primary-500/20 dark:text-primary-300 dark:border-stone-600">
             <Tag className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="font-medium text-gray-900 dark:text-gray-100">#{tag.name}</h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">{tag.count} listings</p>
+            <h3 className="font-bold text-stone-900 dark:text-stone-100">#{tag.name}</h3>
+            <p className="text-sm text-stone-500 dark:text-stone-400">{tag.count} listings</p>
           </div>
         </Link>
       ))}
@@ -143,23 +154,23 @@ function ProfileTabs({ userId }) {
   const renderHistory = () => (
     <div className="space-y-3">
       {history.map((listing) => (
-        <div key={listing._id} className="bg-white border border-gray-100 rounded-xl p-4 flex items-center gap-4 dark:bg-gray-800 dark:border-gray-700">
-          <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0 dark:bg-gray-700">
+        <div key={listing._id} className="neo-card p-4 flex items-center gap-4">
+          <div className="w-16 h-16 bg-stone-100 border-2 border-stone-900 rounded-lg overflow-hidden flex-shrink-0 dark:bg-stone-800 dark:border-stone-600">
             {listing.photos?.[0] ? (
               <img src={listing.photos[0]} alt={listing.title} className="w-full h-full object-cover" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-gray-400 dark:text-gray-500">
+              <div className="w-full h-full flex items-center justify-center text-stone-400 dark:text-stone-500">
                 <Package className="h-6 w-6" />
               </div>
             )}
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="font-medium text-gray-900 truncate dark:text-gray-100">{listing.title}</h3>
-            <p className="text-sm text-gray-500 dark:text-gray-400">
+            <h3 className="font-bold text-stone-900 truncate dark:text-stone-100">{listing.title}</h3>
+            <p className="text-sm text-stone-500 dark:text-stone-400">
               {listing.type.charAt(0).toUpperCase() + listing.type.slice(1)} • {formatDate(listing.updatedAt)}
             </p>
           </div>
-          <span className={`px-3 py-1 text-xs font-medium rounded-full ${getStatusColor(listing.status)}`}>
+          <span className={`px-3 py-1 text-xs font-bold rounded-full ${getStatusColor(listing.status)}`}>
             {listing.status.charAt(0).toUpperCase() + listing.status.slice(1)}
           </span>
         </div>
@@ -168,9 +179,9 @@ function ProfileTabs({ userId }) {
   )
 
   const renderEmpty = (message) => (
-    <div className="text-center py-12">
-      <Package className="h-12 w-12 text-gray-300 mx-auto mb-4 dark:text-gray-600" />
-      <p className="text-gray-500 dark:text-gray-400">{message}</p>
+    <div className="neo-card text-center py-12">
+      <Package className="h-12 w-12 text-stone-300 mx-auto mb-3 dark:text-stone-600" />
+      <p className="text-stone-500 dark:text-stone-400">{message}</p>
     </div>
   )
 
@@ -178,8 +189,8 @@ function ProfileTabs({ userId }) {
     if (loading) {
       return (
         <div className="text-center py-12">
-          <div className="animate-spin h-8 w-8 border-4 border-primary-600 border-t-transparent rounded-full mx-auto"></div>
-          <p className="text-gray-500 mt-4 dark:text-gray-400">Loading...</p>
+          <div className="animate-spin h-8 w-8 border-4 border-primary-600 border-t-transparent rounded-full mx-auto" />
+          <p className="text-stone-500 mt-4 dark:text-stone-400">Loading...</p>
         </div>
       )
     }
@@ -200,23 +211,21 @@ function ProfileTabs({ userId }) {
 
   return (
     <div>
-      <div className="border-b border-gray-200 mb-6 dark:border-gray-700">
-        <nav className="flex gap-6 overflow-x-auto">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 pb-4 border-b-2 font-medium text-sm whitespace-nowrap transition-colors ${
-                activeTab === tab.id
-                  ? 'border-primary-600 text-primary-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
-              }`}
-            >
-              <tab.icon className="h-4 w-4" />
-              {tab.label}
-            </button>
-          ))}
-        </nav>
+      <div className="flex gap-2 overflow-x-auto pb-2 mb-6">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => handleTabChange(tab.id)}
+            className={`flex items-center gap-2 px-4 py-2 rounded-full border-2 font-semibold text-sm whitespace-nowrap transition-all ${
+              activeTab === tab.id
+                ? 'bg-primary-600 text-white border-stone-900 shadow-neo-sm dark:bg-primary-500 dark:text-stone-950 dark:border-stone-950'
+                : 'bg-white text-stone-700 border-stone-900 hover:bg-stone-100 dark:bg-stone-800 dark:text-stone-300 dark:border-stone-600 dark:hover:bg-stone-700'
+            }`}
+          >
+            <tab.icon className="h-4 w-4" />
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       {renderContent()}

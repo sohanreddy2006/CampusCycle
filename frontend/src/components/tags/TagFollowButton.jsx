@@ -39,20 +39,20 @@ function TagFollowButton({ tag, onToggle }) {
     <button
       onClick={handleToggle}
       disabled={loading}
-      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border transition-all ${
         isFollowing
-          ? 'bg-primary-100 text-primary-700 hover:bg-primary-200'
-          : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
+          ? 'bg-primary-600 text-white border-stone-900 dark:bg-primary-500 dark:text-stone-950'
+          : 'bg-stone-100 text-stone-700 border-stone-300 hover:bg-stone-200 dark:bg-stone-800 dark:text-stone-300 dark:border-stone-600 dark:hover:bg-stone-700'
       } ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
     >
       {isFollowing ? (
         <>
-          <Check className="h-3.5 w-3.5" />
+          <Check className="h-3 w-3" />
           Following
         </>
       ) : (
         <>
-          <Tag className="h-3.5 w-3.5" />
+          <Tag className="h-3 w-3" />
           Follow
         </>
       )}

@@ -62,7 +62,7 @@ exports.getListings = async (req, res) => {
       location, status = 'available', sort = '-createdAt'
     } = req.query;
 
-    const query = { status };
+    const query = status === 'all' ? {} : { status };
 
     if (search) {
       query.$or = [
