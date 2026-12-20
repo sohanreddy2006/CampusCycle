@@ -78,6 +78,11 @@ function CreateRequest() {
       return
     }
 
+    if (!formData.domain) {
+      toast.error('Please select a domain')
+      return
+    }
+
     setLoading(true)
     try {
       const res = await api.post('/requests', formData)
@@ -186,11 +191,12 @@ function CreateRequest() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Domain</label>
+              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Domain *</label>
               <DomainSelect
                 domains={domains}
                 value={formData.domain}
                 onChange={(val) => handleChange({ target: { name: 'domain', value: val } })}
+                required
               />
             </div>
 

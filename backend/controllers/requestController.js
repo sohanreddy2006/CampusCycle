@@ -1,18 +1,42 @@
+const mongoose = require('mongoose');
 const Request = require('../models/Request');
 const User = require('../models/User');
+
+const validateDomain = (domain, { required = false } = {}) => {
+  if (domain === undefined || domain === null || String(domain).trim() === '') {
+    return { error: required ? 'Domain is required' : null, value: undefined };
+  }
+  if (!mongoose.isValidObjectId(domain)) {
+    return { error: 'Invalid domain' };
+  }
+  return { value: domain };
+};
+
+const sendControllerError = (res, error) => {
+  if (error.name === 'CastError' || error.name === 'ValidationError') {
+    return res.status(400).json({ message: error.message });
+  }
+  return res.status(500).json({ message: error.message });
+};
 
 exports.createRequest = async (req, res) => {
   try {
     const { title, description, type, requiredDate, duration, domain, category, tags } = req.body;
 
+    const domainResult = validateDomain(domain, { required: true });
+    if (domainResult.error) {
+      return res.status(400).json({ message: domainResult.error });
+    }
+
     const request = await Request.create({
       requester: req.user._id,
-      title, description, type, requiredDate, duration, domain, category, tags,
+      title, description, type, requiredDate, duration,
+      domain: domainResult.value, category, tags,
     });
 
     res.status(201).json(request);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    sendControllerError(res, error);
   }
 };
 
@@ -85,15 +109,24 @@ exports.updateRequest = async (req, res) => {
       return res.status(403).json({ message: 'Not authorized' });
     }
 
+    const hasDomain = Object.prototype.hasOwnProperty.call(req.body, 'domain');
+    const domainResult = hasDomain ? validateDomain(req.body.domain, { required: true }) : null;
+    if (domainResult?.error) {
+      return res.status(400).json({ message: domainResult.error });
+    }
+
+    const updates = { ...req.body };
+    if (hasDomain) updates.domain = domainResult.value;
+
     const updated = await Request.findByIdAndUpdate(
       req.params.id,
-      req.body,
+      updates,
       { new: true, runValidators: true }
     );
 
     res.json(updated);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    sendControllerError(res, error);
   }
 };
 

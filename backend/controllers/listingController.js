@@ -1,7 +1,25 @@
+const mongoose = require('mongoose');
 const Listing = require('../models/Listing');
 const User = require('../models/User');
 const Tag = require('../models/Tag');
 const Notification = require('../models/Notification');
+
+const validateDomain = (domain, { required = false } = {}) => {
+  if (domain === undefined || domain === null || String(domain).trim() === '') {
+    return { error: required ? 'Domain is required' : null, value: undefined };
+  }
+  if (!mongoose.isValidObjectId(domain)) {
+    return { error: 'Invalid domain' };
+  }
+  return { value: domain };
+};
+
+const sendControllerError = (res, error) => {
+  if (error.name === 'CastError' || error.name === 'ValidationError') {
+    return res.status(400).json({ message: error.message });
+  }
+  return res.status(500).json({ message: error.message });
+};
 
 exports.createListing = async (req, res) => {
   try {
@@ -15,11 +33,16 @@ exports.createListing = async (req, res) => {
       domain, category, subcategory, tags, location
     } = req.body;
 
+    const domainResult = validateDomain(domain, { required: true });
+    if (domainResult.error) {
+      return res.status(400).json({ message: domainResult.error });
+    }
+
     const listing = await Listing.create({
       owner: req.user._id,
       title, description, photos, type, price, rentPrice,
       rentDuration, deposit, condition, availability,
-      domain, category, subcategory, tags, location,
+      domain: domainResult.value, category, subcategory, tags, location,
     });
 
     await User.findByIdAndUpdate(req.user._id, {
@@ -54,7 +77,7 @@ exports.createListing = async (req, res) => {
 
     res.status(201).json(listing);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    sendControllerError(res, error);
   }
 };
 
@@ -192,10 +215,18 @@ exports.updateListing = async (req, res) => {
       rentDuration, deposit, condition, availability,
       domain, category, subcategory, tags, location
     } = req.body;
+
+    const hasDomain = Object.prototype.hasOwnProperty.call(req.body, 'domain');
+    const domainResult = hasDomain ? validateDomain(domain, { required: true }) : null;
+    if (domainResult?.error) {
+      return res.status(400).json({ message: domainResult.error });
+    }
+
     const updates = {
       title, description, photos, type, price, rentPrice,
       rentDuration, deposit, condition, availability,
-      domain, category, subcategory, tags, location,
+      domain: domainResult ? domainResult.value : undefined,
+      category, subcategory, tags, location,
     };
     Object.keys(updates).forEach((key) => updates[key] === undefined && delete updates[key]);
 
@@ -207,7 +238,7 @@ exports.updateListing = async (req, res) => {
 
     res.json(updated);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    sendControllerError(res, error);
   }
 };
 

@@ -10,7 +10,7 @@ function getDomainIcon(name = '') {
   return Layers
 }
 
-function DomainSelect({ domains = [], value = '', onChange, placeholder = 'Select domain' }) {
+function DomainSelect({ domains = [], value = '', onChange, placeholder = 'Select domain', required = false }) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef(null)
 
@@ -46,6 +46,7 @@ function DomainSelect({ domains = [], value = '', onChange, placeholder = 'Selec
         onClick={() => setOpen((prev) => !prev)}
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-required={required}
         className="neo-input w-full px-3.5 py-2 text-sm flex items-center justify-between gap-2 text-left"
       >
         <span className="flex items-center gap-2 min-w-0">
@@ -70,20 +71,22 @@ function DomainSelect({ domains = [], value = '', onChange, placeholder = 'Selec
           role="listbox"
           className="absolute left-0 right-0 mt-1.5 neo-card p-1.5 z-50 max-h-64 overflow-y-auto space-y-0.5"
         >
-          <li>
-            <button
-              type="button"
-              onClick={() => handleSelect('')}
-              className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-sm text-left transition-colors ${
-                !value
-                  ? 'bg-primary-100 text-primary-900 font-semibold dark:bg-primary-500/20 dark:text-primary-300'
-                  : 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-slate-800'
-              }`}
-            >
-              <span>{placeholder}</span>
-              {!value && <Check className="h-3.5 w-3.5 flex-shrink-0" />}
-            </button>
-          </li>
+          {!required && (
+            <li>
+              <button
+                type="button"
+                onClick={() => handleSelect('')}
+                className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-sm text-left transition-colors ${
+                  !value
+                    ? 'bg-primary-100 text-primary-900 font-semibold dark:bg-primary-500/20 dark:text-primary-300'
+                    : 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-slate-800'
+                }`}
+              >
+                <span>{placeholder}</span>
+                {!value && <Check className="h-3.5 w-3.5 flex-shrink-0" />}
+              </button>
+            </li>
+          )}
 
           {domains.map((d) => {
             const Icon = getDomainIcon(d.name)
