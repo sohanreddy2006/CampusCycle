@@ -9,6 +9,7 @@
     "seed": "node seeds/domains.js",
     "seed:demo": "node seeds/demo.js",
     "dedupe:conversations": "node scripts/dedupe-conversations.js",
+    "sync:tags": "node scripts/sync-tags.js",
     "make:admin": "node scripts/make-admin.js"
   },
   "keywords": [],

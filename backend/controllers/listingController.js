@@ -115,9 +115,30 @@ exports.getListing = async (req, res) => {
 
     await Listing.findByIdAndUpdate(req.params.id, { $inc: { views: 1 } });
 
-    const tagRefs = listing.tags && listing.tags.length
-      ? await Tag.find({ name: { $in: listing.tags } }).select('name slug count followers')
+    const slugify = (name) => name.trim().toLowerCase().replace(/\s+/g, '-');
+    const tagNames = (listing.tags || []).map((t) => String(t).trim().toLowerCase()).filter(Boolean);
+
+    let tagRefs = tagNames.length
+      ? await Tag.find({ name: { $in: tagNames } }).select('name slug count followers')
       : [];
+
+    // Self-heal: older/seeded listings can carry tag strings with no Tag document.
+    // Create the missing ones on first view so every tag can be followed.
+    const foundNames = new Set(tagRefs.map((t) => t.name));
+    const missingNames = tagNames.filter((name) => !foundNames.has(name));
+    if (missingNames.length > 0) {
+      const created = [];
+      for (const name of missingNames) {
+        const count = await Listing.countDocuments({ tags: name });
+        const tag = await Tag.findOneAndUpdate(
+          { slug: slugify(name) },
+          { $setOnInsert: { name, slug: slugify(name), count } },
+          { upsert: true, new: true, setDefaultsOnInsert: true }
+        ).select('name slug count followers');
+        if (tag) created.push(tag);
+      }
+      tagRefs = [...tagRefs, ...created];
+    }
 
     const isWishlisted = Boolean(
       req.user && req.user.wishlist?.some((w) => w.toString() === listing._id.toString())
