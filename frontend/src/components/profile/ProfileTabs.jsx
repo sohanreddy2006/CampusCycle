@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Heart, Tag, Clock, Package, Trash2 } from 'lucide-react'
+import { Heart, Tag, Clock, Package, Trash2, Star } from 'lucide-react'
 import api from '../../utils/api'
 import { formatDate, formatRupees, getStatusColor, getTypeColor } from '../../utils/helpers'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -13,6 +13,7 @@ function ProfileTabs({ userId }) {
   const [wishlist, setWishlist] = useState([])
   const [following, setFollowing] = useState([])
   const [history, setHistory] = useState([])
+  const [ratings, setRatings] = useState([])
   const [loading, setLoading] = useState(true)
 
   const tabs = [
@@ -20,6 +21,7 @@ function ProfileTabs({ userId }) {
     { id: 'wishlist', label: 'Wishlist', icon: Heart },
     { id: 'following', label: 'Following', icon: Tag },
     { id: 'history', label: 'History', icon: Clock },
+    { id: 'reviews', label: 'Reviews', icon: Star },
   ]
 
   useEffect(() => {
@@ -60,6 +62,12 @@ function ProfileTabs({ userId }) {
         case 'history': {
           const historyRes = await api.get('/users/me/history')
           setHistory(historyRes.data)
+          break
+        }
+        case 'reviews': {
+          if (!userId) break
+          const ratingsRes = await api.get(`/ratings/user/${userId}`)
+          setRatings(ratingsRes.data)
           break
         }
       }
@@ -205,6 +213,57 @@ function ProfileTabs({ userId }) {
     </div>
   )
 
+  const renderReviews = () => (
+    <div className="space-y-3">
+      {ratings.map((rating) => (
+        <div key={rating._id} className="neo-card p-4 space-y-2">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-full bg-primary-100 border-2 border-stone-900 flex items-center justify-center flex-shrink-0 overflow-hidden dark:bg-primary-500/20 dark:border-stone-600">
+                {rating.from?.avatar ? (
+                  <img src={rating.from.avatar} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-sm font-bold text-primary-800 dark:text-primary-300">
+                    {rating.from?.name?.charAt(0).toUpperCase() || '?'}
+                  </span>
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-stone-900 truncate dark:text-stone-100">
+                  {rating.from?.name || 'Student'}
+                </p>
+                <p className="text-xs text-stone-500 dark:text-stone-400">{formatDate(rating.createdAt)}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-0.5 flex-shrink-0">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <Star
+                  key={star}
+                  className={`h-4 w-4 ${
+                    star <= rating.score
+                      ? 'text-amber-500 fill-current'
+                      : 'text-stone-300 dark:text-stone-600'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+          {rating.comment && (
+            <p className="text-sm text-stone-700 dark:text-stone-300">{rating.comment}</p>
+          )}
+          {rating.listing?.title && (
+            <Link
+              to={`/listing/${rating.listing._id}`}
+              className="inline-block text-xs font-semibold text-primary-600 hover:underline dark:text-primary-400"
+            >
+              on {rating.listing.title}
+            </Link>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+
   const renderEmpty = (message) => (
     <div className="neo-card text-center py-12">
       <Package className="h-12 w-12 text-stone-300 mx-auto mb-3 dark:text-stone-600" />
@@ -231,6 +290,8 @@ function ProfileTabs({ userId }) {
         return following.length > 0 ? renderFollowing() : renderEmpty('Not following any tags')
       case 'history':
         return history.length > 0 ? renderHistory() : renderEmpty('No transaction history')
+      case 'reviews':
+        return ratings.length > 0 ? renderReviews() : renderEmpty('No reviews yet')
       default:
         return null
     }

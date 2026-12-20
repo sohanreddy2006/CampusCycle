@@ -15,6 +15,8 @@ const requestRoutes = require('./routes/requests');
 const reservationRoutes = require('./routes/reservations');
 const notificationRoutes = require('./routes/notifications');
 const conversationRoutes = require('./routes/conversations');
+const ratingRoutes = require('./routes/ratings');
+const { releaseExpiredReservations } = require('./controllers/reservationController');
 
 const app = express();
 
@@ -37,6 +39,7 @@ app.use('/api/requests', requestRoutes);
 app.use('/api/reservations', reservationRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/conversations', conversationRoutes);
+app.use('/api/ratings', ratingRoutes);
 
 app.use(errorHandler);
 
@@ -47,3 +50,12 @@ const PORT = config.PORT;
 server.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
+
+// Sweep stale reservations every 5 minutes (plus on reservation reads).
+const sweepExpiredReservations = () => {
+  releaseExpiredReservations().catch((error) => {
+    console.error('Reservation expiry sweep failed:', error.message);
+  });
+};
+setTimeout(sweepExpiredReservations, 15000);
+setInterval(sweepExpiredReservations, 5 * 60 * 1000);

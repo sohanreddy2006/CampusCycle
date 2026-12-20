@@ -17,11 +17,15 @@ const reservationSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['active', 'expired', 'completed'],
+    enum: ['active', 'expired', 'completed', 'cancelled'],
     default: 'active',
   },
 }, {
   timestamps: true,
 });
+
+reservationSchema.index({ status: 1, expiresAt: 1 });
+reservationSchema.index({ user: 1, createdAt: -1 });
+reservationSchema.index({ listing: 1, status: 1 });
 
 module.exports = mongoose.model('Reservation', reservationSchema);
