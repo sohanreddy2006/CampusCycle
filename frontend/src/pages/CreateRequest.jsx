@@ -186,7 +186,7 @@ function CreateRequest() {
         </div>
 
         {/* Category & Tags */}
-        <div className="neo-card p-6 space-y-4">
+        <div className="neo-card relative z-20 p-6 space-y-4">
           <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">Category &amp; Tags</h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
