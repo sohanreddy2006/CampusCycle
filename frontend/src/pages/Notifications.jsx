@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, CheckCheck, Trash2, MessageCircle, Tag, Clock, Package } from 'lucide-react'
+import { Bell, CheckCheck, Trash2, MessageCircle, Tag, Clock, Package, LifeBuoy } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../utils/api'
 import { useSocket } from '../context/SocketContext'
@@ -123,6 +123,8 @@ function Notifications() {
         return <Tag className="h-5 w-5 text-purple-600 dark:text-purple-400" />
       case 'transaction':
         return <Package className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+      case 'ticket':
+        return <LifeBuoy className="h-5 w-5 text-teal-600 dark:text-teal-400" />
       default:
         return <Bell className="h-5 w-5 text-stone-500 dark:text-stone-400" />
     }

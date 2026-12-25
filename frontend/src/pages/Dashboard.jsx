@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useSocket } from '../context/SocketContext'
 import api from '../utils/api'
-import { formatDate, getStatusColor } from '../utils/helpers'
+import { formatDate, getStatusColor, truncateText } from '../utils/helpers'
+import { getTicketCategoryLabel, getTicketStatus } from '../utils/constants'
 import toast from 'react-hot-toast'
 import {
   Shield,
@@ -17,6 +19,8 @@ import {
   Search,
   Clock,
   XCircle,
+  LifeBuoy,
+  ChevronRight,
 } from 'lucide-react'
 
 const REPORT_ACTIONS = [
@@ -51,12 +55,29 @@ function StatCard({ label, value, hint, icon: Icon }) {
   )
 }
 
+const DASHBOARD_TABS = ['overview', 'reports', 'tickets', 'users']
+
+const TICKET_FILTERS = [
+  { id: 'open', label: 'Open' },
+  { id: 'in_review', label: 'In Review' },
+  { id: 'waiting_user', label: 'Waiting for User' },
+  { id: 'waiting_action', label: 'Waiting for Action' },
+  { id: 'resolved', label: 'Resolved' },
+  { id: 'closed', label: 'Closed' },
+  { id: 'all', label: 'All' },
+]
+
 function Dashboard() {
   const { user, loading: authLoading } = useAuth()
+  const socket = useSocket()
+  const [searchParams, setSearchParams] = useSearchParams()
   const isModerator = Boolean(user && ['admin', 'moderator'].includes(user.role))
   const isAdmin = user?.role === 'admin'
 
-  const [tab, setTab] = useState('overview')
+  const [tab, setTab] = useState(() => {
+    const param = searchParams.get('tab')
+    return DASHBOARD_TABS.includes(param) ? param : 'overview'
+  })
 
   const [stats, setStats] = useState(null)
   const [statsLoading, setStatsLoading] = useState(false)
@@ -72,6 +93,26 @@ function Dashboard() {
   const [users, setUsers] = useState([])
   const [usersLoading, setUsersLoading] = useState(false)
   const [suspendDays, setSuspendDays] = useState({})
+
+  const [ticketFilter, setTicketFilter] = useState('open')
+  const [ticketSearch, setTicketSearch] = useState('')
+  const [tickets, setTickets] = useState([])
+  const [ticketCounts, setTicketCounts] = useState({})
+  const [ticketsLoading, setTicketsLoading] = useState(false)
+
+  const changeTab = (id) => {
+    setTab(id)
+    const next = new URLSearchParams(searchParams)
+    if (id === 'overview') next.delete('tab')
+    else next.set('tab', id)
+    setSearchParams(next, { replace: true })
+  }
+
+  useEffect(() => {
+    const param = searchParams.get('tab')
+    const next = DASHBOARD_TABS.includes(param) ? param : 'overview'
+    setTab((prev) => (prev === next ? prev : next))
+  }, [searchParams])
 
   const fetchStats = useCallback(async () => {
     setStatsLoading(true)
@@ -110,6 +151,25 @@ function Dashboard() {
     }
   }, [userSearch])
 
+  const fetchTickets = useCallback(async () => {
+    setTicketsLoading(true)
+    try {
+      const res = await api.get('/tickets/all', {
+        params: {
+          status: ticketFilter,
+          search: ticketSearch.trim() || undefined,
+          limit: 50,
+        },
+      })
+      setTickets(res.data.tickets || [])
+      setTicketCounts(res.data.counts || {})
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not load tickets')
+    } finally {
+      setTicketsLoading(false)
+    }
+  }, [ticketFilter, ticketSearch])
+
   useEffect(() => {
     if (isModerator && tab === 'overview') fetchStats()
   }, [isModerator, tab, fetchStats])
@@ -123,6 +183,20 @@ function Dashboard() {
     const timer = setTimeout(() => fetchUsers(), 300)
     return () => clearTimeout(timer)
   }, [isModerator, tab, fetchUsers])
+
+  useEffect(() => {
+    if (!isModerator || tab !== 'tickets') return
+    const timer = setTimeout(() => fetchTickets(), 300)
+    return () => clearTimeout(timer)
+  }, [isModerator, tab, fetchTickets])
+
+  // Keep the ticket queue counts fresh as students and other staff update tickets.
+  useEffect(() => {
+    if (!socket || !isModerator || tab !== 'tickets') return
+    const onTicketUpdated = () => fetchTickets()
+    socket.on('ticket:updated', onTicketUpdated)
+    return () => socket.off('ticket:updated', onTicketUpdated)
+  }, [socket, isModerator, tab, fetchTickets])
 
   const handleStartReview = async (reportId) => {
     setBusyId(reportId)
@@ -280,12 +354,13 @@ function Dashboard() {
         {[
           { id: 'overview', label: 'Overview', icon: Shield },
           { id: 'reports', label: 'Reports', icon: Flag },
+          { id: 'tickets', label: 'Tickets', icon: LifeBuoy },
           { id: 'users', label: 'Users', icon: Users },
         ].map((t) => (
           <button
             key={t.id}
             type="button"
-            onClick={() => setTab(t.id)}
+            onClick={() => changeTab(t.id)}
             className={`flex items-center gap-2 px-4 py-2 rounded-full border-2 font-semibold text-sm transition-all ${
               tab === t.id
                 ? 'bg-primary-600 text-white border-stone-900 shadow-neo-sm dark:bg-primary-500 dark:text-stone-950 dark:border-stone-950'
@@ -324,6 +399,18 @@ function Dashboard() {
                 <StatCard label="Suspended" value={stats.users.suspended} hint={`${stats.users.restricted} restricted`} icon={Shield} />
                 <StatCard label="New (7 days)" value={stats.users.new7d} icon={Users} />
                 <StatCard label="Messages" value={stats.messages.total} icon={MessageSquare} />
+              </div>
+            </section>
+
+            <section className="space-y-3">
+              <h2 className="font-bold text-stone-900 dark:text-stone-100">Support Tickets</h2>
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+                <StatCard label="Open" value={stats.tickets?.open} icon={LifeBuoy} />
+                <StatCard label="In Review" value={stats.tickets?.inReview} icon={Clock} />
+                <StatCard label="Waiting for User" value={stats.tickets?.waitingUser} icon={Clock} />
+                <StatCard label="Waiting for Action" value={stats.tickets?.waitingAction} icon={Clock} />
+                <StatCard label="Resolved" value={stats.tickets?.resolved} icon={CheckCircle2} hint="awaiting close or reopened" />
+                <StatCard label="Closed" value={stats.tickets?.closed} icon={XCircle} hint={`${stats.tickets?.total ?? 0} total tickets`} />
               </div>
             </section>
 
@@ -574,6 +661,109 @@ function Dashboard() {
                         </div>
                       </form>
                     )}
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Tickets */}
+      {tab === 'tickets' && (
+        <div className="space-y-4">
+          <div className="flex flex-col xl:flex-row xl:items-center gap-3 justify-between">
+            <div className="flex gap-2 flex-wrap">
+              {TICKET_FILTERS.map((f) => {
+                const count =
+                  f.id === 'all'
+                    ? Object.values(ticketCounts).reduce((sum, value) => sum + value, 0)
+                    : ticketCounts[f.id] || 0
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setTicketFilter(f.id)}
+                    className={`px-3 py-1.5 rounded-full border-2 text-xs font-semibold transition-all ${
+                      ticketFilter === f.id
+                        ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100'
+                        : 'bg-white text-stone-600 border-stone-300 hover:bg-stone-100 dark:bg-stone-800 dark:text-stone-300 dark:border-stone-600'
+                    }`}
+                  >
+                    {f.label} ({count})
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="relative w-full xl:w-64">
+              <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+              <input
+                type="text"
+                value={ticketSearch}
+                onChange={(e) => setTicketSearch(e.target.value)}
+                placeholder="Search tickets..."
+                aria-label="Search tickets"
+                className="neo-input w-full pl-9 pr-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+
+          {ticketsLoading && tickets.length === 0 ? (
+            <div className="text-center py-12">
+              <LoaderCircle className="h-8 w-8 text-primary-600 animate-spin mx-auto" />
+            </div>
+          ) : tickets.length === 0 ? (
+            <div className="neo-card p-8 text-center text-sm text-stone-500 dark:text-stone-400">
+              No tickets in this view.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {tickets.map((ticket) => {
+                const statusMeta = getTicketStatus(ticket.status)
+                const replyCount = ticket.messages?.length || 0
+
+                return (
+                  <div key={ticket._id} className="neo-card p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-stone-200 text-stone-800 border border-stone-300 dark:bg-stone-700 dark:text-stone-200 dark:border-stone-600">
+                          {getTicketCategoryLabel(ticket.category)}
+                        </span>
+                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${getStatusColor(ticket.status)}`}>
+                          {statusMeta.label}
+                        </span>
+                        <span className="text-xs font-semibold text-stone-400 dark:text-stone-500">
+                          #{ticket._id.slice(-6).toUpperCase()}
+                        </span>
+                      </div>
+                      <span className="text-xs text-stone-500 dark:text-stone-400">
+                        Updated {formatDate(ticket.updatedAt)}
+                      </span>
+                    </div>
+
+                    <p className="text-sm text-stone-700 dark:text-stone-300 break-words">
+                      {truncateText(ticket.description, 200)}
+                    </p>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="text-xs text-stone-500 dark:text-stone-400 space-y-0.5">
+                        <div>
+                          <span className="font-semibold text-stone-700 dark:text-stone-300">From:</span>{' '}
+                          {ticket.user?.name || 'Unknown user'}
+                          {ticket.user?.email ? ` (${ticket.user.email})` : ''}
+                        </div>
+                        <div>
+                          <span className="font-semibold text-stone-700 dark:text-stone-300">Assigned:</span>{' '}
+                          {ticket.assignedTo?.name || 'Unassigned'} · {replyCount}{' '}
+                          {replyCount === 1 ? 'reply' : 'replies'}
+                        </div>
+                      </div>
+                      <Link to={`/support/${ticket._id}`} className="neo-btn-secondary px-3 py-1.5 text-xs">
+                        Open Ticket
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
                   </div>
                 )
               })}

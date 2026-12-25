@@ -65,6 +65,11 @@ export const getStatusColor = (status) => {
     under_review: 'bg-blue-100 text-blue-900 border border-blue-300 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/40',
     resolved: 'bg-emerald-100 text-emerald-900 border border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/40',
     dismissed: 'bg-stone-200 text-stone-800 border border-stone-300 dark:bg-stone-700 dark:text-stone-300 dark:border-stone-600',
+    open: 'bg-blue-100 text-blue-900 border border-blue-300 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/40',
+    in_review: 'bg-amber-100 text-amber-900 border border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40',
+    waiting_user: 'bg-orange-100 text-orange-900 border border-orange-300 dark:bg-orange-500/20 dark:text-orange-300 dark:border-orange-500/40',
+    waiting_action: 'bg-purple-100 text-purple-900 border border-purple-300 dark:bg-purple-500/20 dark:text-purple-300 dark:border-purple-500/40',
+    closed: 'bg-stone-200 text-stone-800 border border-stone-300 dark:bg-stone-700 dark:text-stone-300 dark:border-stone-600',
   };
   return colors[status] || 'bg-stone-100 text-stone-800 border border-stone-300 dark:bg-stone-700 dark:text-stone-200 dark:border-stone-600';
 };

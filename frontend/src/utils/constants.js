@@ -64,6 +64,12 @@ export const TICKET_STATUSES = [
   { value: 'closed', label: 'Closed', color: 'bg-gray-100 text-gray-800' },
 ];
 
+export const getTicketStatus = (value) =>
+  TICKET_STATUSES.find((status) => status.value === value) || { value, label: value || 'Unknown', color: '' };
+
+export const getTicketCategoryLabel = (value) =>
+  TICKET_CATEGORIES.find((category) => category.value === value)?.label || value || 'Support';
+
 export const CAMPUS_LOCATIONS = [
   'Library Entrance',
   'Academic Block Lobby',

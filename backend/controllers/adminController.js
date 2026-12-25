@@ -4,6 +4,7 @@ const Listing = require('../models/Listing');
 const Report = require('../models/Report');
 const Message = require('../models/Message');
 const Reservation = require('../models/Reservation');
+const Ticket = require('../models/Ticket');
 const Notification = require('../models/Notification');
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -28,6 +29,13 @@ exports.getStats = async (req, res) => {
       totalReservations,
       completedReservations,
       totalMessages,
+      totalTickets,
+      openTickets,
+      inReviewTickets,
+      waitingUserTickets,
+      waitingActionTickets,
+      resolvedTickets,
+      closedTickets,
     ] = await Promise.all([
       User.countDocuments(),
       User.countDocuments({ isActive: false }),
@@ -44,6 +52,13 @@ exports.getStats = async (req, res) => {
       Reservation.countDocuments(),
       Reservation.countDocuments({ status: 'completed' }),
       Message.countDocuments(),
+      Ticket.countDocuments(),
+      Ticket.countDocuments({ status: 'open' }),
+      Ticket.countDocuments({ status: 'in_review' }),
+      Ticket.countDocuments({ status: 'waiting_user' }),
+      Ticket.countDocuments({ status: 'waiting_action' }),
+      Ticket.countDocuments({ status: 'resolved' }),
+      Ticket.countDocuments({ status: 'closed' }),
     ]);
 
     res.json({
@@ -58,6 +73,15 @@ exports.getStats = async (req, res) => {
       },
       reservations: { total: totalReservations, completed: completedReservations },
       messages: { total: totalMessages },
+      tickets: {
+        total: totalTickets,
+        open: openTickets,
+        inReview: inReviewTickets,
+        waitingUser: waitingUserTickets,
+        waitingAction: waitingActionTickets,
+        resolved: resolvedTickets,
+        closed: closedTickets,
+      },
     });
   } catch (error) {
     res.status(500).json({ message: error.message });

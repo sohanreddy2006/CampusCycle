@@ -40,4 +40,8 @@ const ticketSchema = new mongoose.Schema({
   timestamps: true,
 });
 
+ticketSchema.index({ user: 1, updatedAt: -1 });
+ticketSchema.index({ status: 1, updatedAt: -1 });
+ticketSchema.index({ assignedTo: 1, status: 1 });
+
 module.exports = mongoose.model('Ticket', ticketSchema);

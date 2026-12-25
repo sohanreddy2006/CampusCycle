@@ -448,9 +448,13 @@ SUPPLY → DEMAND → DISCOVERY → MATCHING → EXCHANGE/RENTAL → RATING & HI
 ### Tickets
 | Method | Route | Description | Access |
 |--------|-------|-------------|--------|
-| POST | `/api/tickets` | Create ticket | Protected |
-| GET | `/api/tickets` | Get user's tickets | Protected |
-| PUT | `/api/tickets/:id` | Update ticket | Moderator |
+| POST | `/api/tickets` | Create a support ticket | Protected |
+| GET | `/api/tickets` | Get the logged-in user's tickets with status counts | Protected |
+| GET | `/api/tickets/staff` | List active moderators/admins for assignment | Moderator/Admin |
+| GET | `/api/tickets/all` | Get the full ticket queue with filters and counts | Moderator/Admin |
+| GET | `/api/tickets/:id` | Get a single ticket and its conversation | Owner or Moderator/Admin |
+| POST | `/api/tickets/:id/messages` | Reply to a ticket | Owner or Moderator/Admin |
+| PUT | `/api/tickets/:id` | Claim/assign, change status, resolve, close, or reopen | Moderator/Admin |
 
 ---
 
@@ -820,7 +824,7 @@ Registration only accepts university email addresses matching `UNIVERSITY_EMAIL_
 - [ ] Moderator queue
 - [ ] Admin/moderator dashboard
 - [ ] Notification system
-- [ ] Support ticket system
+- [x] Support ticket system
 - [ ] Final testing & bug fixes
 
 ---

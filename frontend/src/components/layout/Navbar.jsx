@@ -21,6 +21,7 @@ import {
   LayoutGrid,
   ArrowLeftRight,
   Shield,
+  LifeBuoy,
 } from 'lucide-react'
 import { useState, useEffect, useRef } from 'react'
 import { useAuth } from '../../context/AuthContext'
@@ -433,6 +434,14 @@ function Navbar() {
                   <ArrowLeftRight className="h-5 w-5" />
                 </Link>
 
+                <Link
+                  to="/support"
+                  title="Help & Support"
+                  className="relative p-2 rounded-lg border-2 border-transparent hover:border-stone-900 hover:bg-stone-100 text-stone-700 dark:text-stone-200 dark:hover:border-stone-600 dark:hover:bg-stone-800"
+                >
+                  <LifeBuoy className="h-5 w-5" />
+                </Link>
+
                 <Link to="/create-listing" className="neo-btn-primary px-3.5 py-1.5 text-sm flex-shrink-0">
                   <Plus className="h-4 w-4" />
                   Post
@@ -511,6 +520,14 @@ function Navbar() {
                         >
                           <ArrowLeftRight className="h-4 w-4 text-stone-500 dark:text-stone-400" />
                           My Transactions
+                        </Link>
+                        <Link
+                          to="/support"
+                          onClick={() => setOpenMenu(null)}
+                          className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-stone-800 hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-800"
+                        >
+                          <LifeBuoy className="h-4 w-4 text-stone-500 dark:text-stone-400" />
+                          Help &amp; Support
                         </Link>
                         <Link
                           to="/profile?tab=wishlist"
@@ -650,6 +667,13 @@ function Navbar() {
                   className="block px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 rounded-lg dark:text-stone-200 dark:hover:bg-stone-800"
                 >
                   Transactions
+                </Link>
+                <Link
+                  to="/support"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 rounded-lg dark:text-stone-200 dark:hover:bg-stone-800"
+                >
+                  Help &amp; Support
                 </Link>
                 {['admin', 'moderator'].includes(user.role) && (
                   <Link
