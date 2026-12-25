@@ -195,14 +195,12 @@ exports.markConversationRead = async (req, res) => {
       { $set: { read: true } }
     );
 
-    const other = conversation.participants.find(
-      (p) => p.toString() !== req.user._id.toString()
-    );
-    if (other) {
-      emitToUser(other.toString(), 'message:read', {
+    // Notify both sides so the reader's own tabs (and the sender) refresh badges
+    conversation.participants.forEach((participant) => {
+      emitToUser(participant.toString(), 'message:read', {
         conversationId: conversation._id,
       });
-    }
+    });
 
     res.json({ message: 'Messages marked as read', count: result.modifiedCount });
   } catch (error) {

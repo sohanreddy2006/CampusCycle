@@ -86,6 +86,22 @@ function Navbar() {
     return () => window.removeEventListener('wishlist:changed', onWishlistChanged)
   }, [])
 
+  // Local fallback when a socket event cannot reach the Navbar (e.g. offline socket).
+  useEffect(() => {
+    const onNotificationsChanged = (event) => {
+      const count = event.detail?.unread
+      if (typeof count === 'number') setUnreadCount(count)
+      else fetchUnreadCount()
+    }
+    const onMessagesChanged = () => fetchMsgUnread()
+    window.addEventListener('notifications:changed', onNotificationsChanged)
+    window.addEventListener('messages:changed', onMessagesChanged)
+    return () => {
+      window.removeEventListener('notifications:changed', onNotificationsChanged)
+      window.removeEventListener('messages:changed', onMessagesChanged)
+    }
+  }, [])
+
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (navRef.current && !navRef.current.contains(e.target)) {
@@ -119,16 +135,26 @@ function Navbar() {
 
   useEffect(() => {
     if (socket) {
-      const refresh = () => fetchMsgUnread()
-      socket.on('message:new', refresh)
-      socket.on('message:read', refresh)
+      const refreshMsgUnread = () => fetchMsgUnread()
+      socket.on('message:new', refreshMsgUnread)
+      socket.on('message:read', refreshMsgUnread)
       const refreshNotifications = () => fetchUnreadCount()
+      const applyNotificationCount = (payload) => {
+        if (typeof payload?.unread === 'number') setUnreadCount(payload.unread)
+        else fetchUnreadCount()
+      }
       socket.on('notification:new', refreshNotifications)
+      socket.on('notification:read', applyNotificationCount)
+      socket.on('notification:read-all', applyNotificationCount)
+      socket.on('notification:deleted', applyNotificationCount)
       socket.on('connect', refreshNotifications)
       return () => {
-        socket.off('message:new', refresh)
-        socket.off('message:read', refresh)
+        socket.off('message:new', refreshMsgUnread)
+        socket.off('message:read', refreshMsgUnread)
         socket.off('notification:new', refreshNotifications)
+        socket.off('notification:read', applyNotificationCount)
+        socket.off('notification:read-all', applyNotificationCount)
+        socket.off('notification:deleted', applyNotificationCount)
         socket.off('connect', refreshNotifications)
       }
     }

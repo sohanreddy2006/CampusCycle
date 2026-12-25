@@ -22,6 +22,10 @@ function timeLabel(value) {
   return isToday ? time : `${date.toLocaleDateString([], { month: 'short', day: 'numeric' })} ${time}`
 }
 
+function emitMessagesChanged() {
+  window.dispatchEvent(new CustomEvent('messages:changed'))
+}
+
 function Messages() {
   const { user, loading } = useAuth()
   const socket = useSocket()
@@ -113,6 +117,7 @@ function Messages() {
       setConversations((prev) =>
         prev.map((c) => (c._id === id ? { ...c, unreadCount: 0 } : c))
       )
+      emitMessagesChanged()
     } catch (error) {
       setMsgsError('Could not load messages')
     } finally {
@@ -133,7 +138,10 @@ function Messages() {
         setMessages((prev) =>
           prev.some((m) => m._id === message._id) ? prev : [...prev, message]
         )
-        api.put(`/conversations/${conversationId}/read`).catch(() => {})
+        api
+          .put(`/conversations/${conversationId}/read`)
+          .then(() => emitMessagesChanged())
+          .catch(() => {})
         setConversations((prev) =>
           prev.map((c) =>
             c._id === conversationId

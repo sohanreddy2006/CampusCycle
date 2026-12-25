@@ -6,6 +6,10 @@ import api from '../utils/api'
 import { useSocket } from '../context/SocketContext'
 import { formatDateTime } from '../utils/helpers'
 
+function emitNotificationsChanged(unread) {
+  window.dispatchEvent(new CustomEvent('notifications:changed', { detail: { unread } }))
+}
+
 function Notifications() {
   const [notifications, setNotifications] = useState([])
   const [loading, setLoading] = useState(true)
@@ -20,11 +24,39 @@ function Notifications() {
   useEffect(() => {
     if (!socket) return
     const onNew = (n) => {
-      setNotifications((prev) => [n, ...prev.filter((x) => x._id !== n._id)])
-      setUnreadCount((prev) => prev + 1)
+      setNotifications((prev) =>
+        prev.some((x) => x._id === n._id) ? prev : [n, ...prev]
+      )
+      if (!n.read) setUnreadCount((prev) => prev + 1)
+    }
+    const onRead = (payload = {}) => {
+      const { id, unread } = payload
+      if (!id) return
+      setNotifications((prev) =>
+        prev.map((n) => (n._id === id ? { ...n, read: true } : n))
+      )
+      if (typeof unread === 'number') setUnreadCount(unread)
+    }
+    const onReadAll = (payload = {}) => {
+      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+      setUnreadCount(typeof payload.unread === 'number' ? payload.unread : 0)
+    }
+    const onDeleted = (payload = {}) => {
+      const { id, unread } = payload
+      if (!id) return
+      setNotifications((prev) => prev.filter((n) => n._id !== id))
+      if (typeof unread === 'number') setUnreadCount(unread)
     }
     socket.on('notification:new', onNew)
-    return () => socket.off('notification:new', onNew)
+    socket.on('notification:read', onRead)
+    socket.on('notification:read-all', onReadAll)
+    socket.on('notification:deleted', onDeleted)
+    return () => {
+      socket.off('notification:new', onNew)
+      socket.off('notification:read', onRead)
+      socket.off('notification:read-all', onReadAll)
+      socket.off('notification:deleted', onDeleted)
+    }
   }, [socket])
 
   const fetchNotifications = async () => {
@@ -32,11 +64,6 @@ function Notifications() {
       const res = await api.get('/notifications')
       setNotifications(res.data.notifications)
       setUnreadCount(res.data.unread)
-      if (res.data.unread > 0) {
-        await api.put('/notifications/read-all')
-        setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
-        setUnreadCount(0)
-      }
     } catch (error) {
       console.error('Error fetching notifications:', error)
     } finally {
@@ -46,9 +73,11 @@ function Notifications() {
 
   const markAsRead = async (id) => {
     try {
-      await api.put(`/notifications/${id}/read`)
+      const res = await api.put(`/notifications/${id}/read`)
+      const unread = res.data?.unread
       setNotifications((prev) => prev.map((n) => (n._id === id ? { ...n, read: true } : n)))
-      setUnreadCount((prev) => Math.max(0, prev - 1))
+      setUnreadCount((prev) => (typeof unread === 'number' ? unread : Math.max(0, prev - 1)))
+      emitNotificationsChanged(unread)
     } catch (error) {
       toast.error('Failed to mark as read')
     }
@@ -56,9 +85,11 @@ function Notifications() {
 
   const markAllAsRead = async () => {
     try {
-      await api.put('/notifications/read-all')
+      const res = await api.put('/notifications/read-all')
+      const unread = typeof res.data?.unread === 'number' ? res.data.unread : 0
       setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
-      setUnreadCount(0)
+      setUnreadCount(unread)
+      emitNotificationsChanged(unread)
       toast.success('All notifications marked as read')
     } catch (error) {
       toast.error('Failed to mark all as read')
@@ -67,8 +98,15 @@ function Notifications() {
 
   const deleteNotification = async (id) => {
     try {
-      await api.delete(`/notifications/${id}`)
+      const res = await api.delete(`/notifications/${id}`)
+      const unread = res.data?.unread
+      const wasUnread = notifications.some((n) => n._id === id && !n.read)
       setNotifications((prev) => prev.filter((n) => n._id !== id))
+      setUnreadCount((prev) => {
+        if (typeof unread === 'number') return unread
+        return wasUnread ? Math.max(0, prev - 1) : prev
+      })
+      emitNotificationsChanged(unread)
       toast.success('Notification deleted')
     } catch (error) {
       toast.error('Failed to delete notification')
