@@ -6,6 +6,12 @@ const Message = require('../models/Message');
 const Reservation = require('../models/Reservation');
 const Ticket = require('../models/Ticket');
 const Notification = require('../models/Notification');
+const storage = require('../utils/storage');
+const { getVerificationState } = require('../utils/verification');
+const { emitToUser, emitToStaff } = require('../socket');
+
+const VERIFICATION_STATUSES = ['pending', 'approved', 'rejected'];
+const MAX_REVIEW_NOTE_LENGTH = 500;
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -245,3 +251,123 @@ exports.restoreUser = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+exports.getVerifications = async (req, res) => {
+  try {
+    const requested = req.query.status;
+    const status = requested === 'all' || VERIFICATION_STATUSES.includes(requested)
+      ? requested
+      : 'pending';
+    const query = status === 'all'
+      ? { 'verification.status': { $in: VERIFICATION_STATUSES } }
+      : { 'verification.status': status };
+
+    const [users, pending, approved, rejected] = await Promise.all([
+      User.find(query)
+        .select('name email avatar role createdAt verified verification.status verification.note verification.submittedAt verification.reviewedAt verification.reviewedBy +verification.documentPath')
+        .populate('verification.reviewedBy', 'name')
+        .sort({ 'verification.submittedAt': -1 })
+        .limit(50),
+      User.countDocuments({ 'verification.status': 'pending' }),
+      User.countDocuments({ 'verification.status': 'approved' }),
+      User.countDocuments({ 'verification.status': 'rejected' }),
+    ]);
+
+    const verifications = await Promise.all(users.map(async (user) => {
+      let documentUrl = null;
+      const documentPath = user.verification?.documentPath;
+      if (documentPath) {
+        try {
+          documentUrl = await storage.createSignedUrl(storage.BUCKETS.verification, documentPath, 600);
+        } catch (error) {
+          console.error('Could not sign verification document:', error.message);
+        }
+      }
+      return {
+        user: {
+          _id: user._id,
+          name: user.name,
+          email: user.email,
+          avatar: user.avatar,
+          role: user.role,
+          createdAt: user.createdAt,
+          verified: user.verified,
+        },
+        status: user.verification.status,
+        note: user.verification.note || '',
+        submittedAt: user.verification.submittedAt || null,
+        reviewedAt: user.verification.reviewedAt || null,
+        reviewedBy: user.verification.reviewedBy
+          ? { _id: user.verification.reviewedBy._id, name: user.verification.reviewedBy.name }
+          : null,
+        documentUrl,
+      };
+    }));
+
+    res.json({
+      verifications,
+      counts: { pending, approved, rejected, all: pending + approved + rejected },
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+const reviewVerification = async (req, res, decision) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid user id' });
+    }
+
+    const note = typeof req.body.note === 'string' ? req.body.note.trim() : '';
+    if (note.length > MAX_REVIEW_NOTE_LENGTH) {
+      return res.status(400).json({ message: `Note must be ${MAX_REVIEW_NOTE_LENGTH} characters or fewer` });
+    }
+
+    const user = await User.findById(req.params.id).select('+verification.documentPath');
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    if ((user.verification?.status || 'unverified') !== 'pending') {
+      return res.status(400).json({ message: 'No pending verification for this user' });
+    }
+
+    const approved = decision === 'approved';
+    user.verified = approved;
+    user.verification.status = decision;
+    user.verification.note = note;
+    user.verification.reviewedAt = new Date();
+    user.verification.reviewedBy = req.user._id;
+    await user.save();
+
+    let message;
+    if (approved) {
+      message = note
+        ? `Your student ID was approved. Note: ${note}`
+        : 'Your student ID was approved. Your profile now shows a verified badge.';
+    } else {
+      message = note
+        ? `Your student ID was rejected: ${note}. You can submit a new photo from your profile.`
+        : 'Your student ID was rejected. You can submit a new photo from your profile.';
+    }
+
+    await Notification.create({
+      user: user._id,
+      type: 'verification',
+      title: approved ? 'Student verification approved' : 'Student verification rejected',
+      message,
+      link: '/profile',
+    });
+
+    const payload = getVerificationState(user);
+    emitToUser(user._id.toString(), 'verification:updated', payload);
+    emitToStaff('verification:queue-updated', { userId: user._id.toString(), ...payload });
+
+    res.json({ userId: user._id, ...payload });
+  } catch (error) {
+    res.status(error.status || 500).json({ message: error.message });
+  }
+};
+
+exports.approveVerification = (req, res) => reviewVerification(req, res, 'approved');
+exports.rejectVerification = (req, res) => reviewVerification(req, res, 'rejected');

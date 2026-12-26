@@ -9,11 +9,16 @@ const {
   updateStatus,
   getMyListings,
   getListingsByDomain,
+  uploadListingPhoto,
+  deleteUnattachedPhoto,
 } = require('../controllers/listingController');
 const { protect, optionalAuth } = require('../middleware/auth');
+const { uploadSingleImage } = require('../middleware/upload');
 
 router.get('/', optionalAuth, getListings);
 router.get('/my', protect, getMyListings);
+router.post('/photos', protect, uploadSingleImage('image'), uploadListingPhoto);
+router.delete('/photos', protect, deleteUnattachedPhoto);
 router.get('/:id', optionalAuth, getListing);
 router.post('/', protect, createListing);
 router.put('/:id', protect, updateListing);

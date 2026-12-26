@@ -12,12 +12,20 @@ const {
   addToWishlist,
   getFollowedTags,
   getHistory,
+  uploadAvatar,
+  getMyVerification,
+  submitVerification,
 } = require('../controllers/userController');
 const { protect } = require('../middleware/auth');
+const { uploadSingleImage } = require('../middleware/upload');
 
 router.get('/profile', protect, getProfile);
 router.put('/profile', protect, updateProfile);
 router.put('/avatar', protect, updateAvatar);
+router.post('/avatar', protect, uploadSingleImage('image'), uploadAvatar);
+
+router.get('/me/verification', protect, getMyVerification);
+router.post('/me/verification', protect, uploadSingleImage('image'), submitVerification);
 
 router.get('/me/wishlist', protect, getWishlist);
 router.get('/me/following', protect, getFollowedTags);

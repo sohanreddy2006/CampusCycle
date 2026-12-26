@@ -1,6 +1,9 @@
 const User = require('../models/User');
 const Listing = require('../models/Listing');
 const Tag = require('../models/Tag');
+const storage = require('../utils/storage');
+const { getVerificationState } = require('../utils/verification');
+const { emitToUser, emitToStaff } = require('../socket');
 
 exports.getProfile = async (req, res) => {
   try {
@@ -38,6 +41,102 @@ exports.updateAvatar = async (req, res) => {
     res.json(user);
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+};
+
+exports.uploadAvatar = async (req, res) => {
+  try {
+    const userId = req.user._id.toString();
+    const path = storage.avatarPath(userId, req.file.mimetype);
+    await storage.uploadObject({
+      bucket: storage.BUCKETS.media,
+      path,
+      buffer: req.file.buffer,
+      contentType: req.file.mimetype,
+      cacheControl: '3600',
+    });
+    const url = storage.getPublicUrl(storage.BUCKETS.media, path);
+
+    let user;
+    try {
+      user = await User.findByIdAndUpdate(req.user._id, { avatar: url }, { new: true });
+    } catch (error) {
+      await storage.deleteObjects(storage.BUCKETS.media, [path]).catch(() => {});
+      throw error;
+    }
+
+    if (req.user.avatar && req.user.avatar !== url) {
+      await storage.deletePublicUrls(storage.BUCKETS.media, [req.user.avatar], `avatars/${userId}/`);
+    }
+    res.json(user);
+  } catch (error) {
+    res.status(error.status || 500).json({ message: error.message });
+  }
+};
+
+exports.getMyVerification = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+    res.json(getVerificationState(user));
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+exports.submitVerification = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select('+verification.documentPath');
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const state = getVerificationState(user);
+    if (state.status === 'approved') {
+      return res.status(400).json({ message: 'Your account is already verified' });
+    }
+    if (state.status === 'pending') {
+      return res.status(400).json({ message: 'Your student ID is already awaiting review' });
+    }
+
+    const userId = user._id.toString();
+    const path = storage.verificationDocumentPath(userId, req.file.mimetype);
+    await storage.uploadObject({
+      bucket: storage.BUCKETS.verification,
+      path,
+      buffer: req.file.buffer,
+      contentType: req.file.mimetype,
+      cacheControl: '3600',
+    });
+
+    const previousPath = user.verification?.documentPath;
+    user.verification.status = 'pending';
+    user.verification.documentPath = path;
+    user.verification.note = '';
+    user.verification.submittedAt = new Date();
+    user.verification.reviewedAt = null;
+    user.verification.reviewedBy = null;
+    try {
+      await user.save();
+    } catch (error) {
+      await storage.deleteObjects(storage.BUCKETS.verification, [path]).catch(() => {});
+      throw error;
+    }
+
+    if (previousPath && previousPath !== path && previousPath.startsWith(`verification/${userId}/`)) {
+      await storage.deleteObjects(storage.BUCKETS.verification, [previousPath]).catch((error) => {
+        console.error('Old verification document cleanup failed:', error.message);
+      });
+    }
+
+    const payload = getVerificationState(user);
+    emitToUser(userId, 'verification:updated', payload);
+    emitToStaff('verification:queue-updated', { userId, ...payload });
+    res.status(201).json(payload);
+  } catch (error) {
+    res.status(error.status || 500).json({ message: error.message });
   }
 };
 

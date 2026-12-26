@@ -5,6 +5,22 @@ const User = require('../models/User');
 const Tag = require('../models/Tag');
 const Notification = require('../models/Notification');
 const { notifyMatchingRequesters } = require('../utils/matching');
+const storage = require('../utils/storage');
+
+const MAX_LISTING_PHOTOS = 5;
+
+const parsePhotos = (photos) => {
+  if (!Array.isArray(photos)) {
+    return { error: 'Photos must be an array' };
+  }
+  const cleaned = photos
+    .map((photo) => (typeof photo === 'string' ? photo.trim() : ''))
+    .filter(Boolean);
+  if (cleaned.length > MAX_LISTING_PHOTOS) {
+    return { error: `You can add up to ${MAX_LISTING_PHOTOS} photos` };
+  }
+  return { value: cleaned };
+};
 
 const validateDomain = async (domain, { required = false } = {}) => {
   if (domain === undefined || domain === null || String(domain).trim() === '') {
@@ -44,9 +60,14 @@ exports.createListing = async (req, res) => {
       return res.status(400).json({ message: domainResult.error });
     }
 
+    const photosResult = photos === undefined ? { value: undefined } : parsePhotos(photos);
+    if (photosResult.error) {
+      return res.status(400).json({ message: photosResult.error });
+    }
+
     const listing = await Listing.create({
       owner: req.user._id,
-      title, description, photos, type, price, rentPrice,
+      title, description, photos: photosResult.value, type, price, rentPrice,
       rentDuration, deposit, condition, availability,
       domain: domainResult.value, category, subcategory, tags, location,
     });
@@ -240,8 +261,17 @@ exports.updateListing = async (req, res) => {
       return res.status(400).json({ message: domainResult.error });
     }
 
+    let photosResult = { value: undefined };
+    if (photos !== undefined) {
+      photosResult = parsePhotos(photos);
+      if (photosResult.error) {
+        return res.status(400).json({ message: photosResult.error });
+      }
+    }
+
+    const previousPhotos = listing.photos || [];
     const updates = {
-      title, description, photos, type, price, rentPrice,
+      title, description, photos: photosResult.value, type, price, rentPrice,
       rentDuration, deposit, condition, availability,
       domain: domainResult ? domainResult.value : undefined,
       category, subcategory, tags, location,
@@ -253,6 +283,16 @@ exports.updateListing = async (req, res) => {
       updates,
       { new: true, runValidators: true }
     );
+
+    if (photos !== undefined) {
+      const kept = new Set(updated.photos || []);
+      const removedPhotos = previousPhotos.filter((photo) => !kept.has(photo));
+      await storage.deletePublicUrls(
+        storage.BUCKETS.media,
+        removedPhotos,
+        `listings/${listing.owner}/`
+      );
+    }
 
     const matchingFields = ['title', 'type', 'domain', 'category', 'tags'];
     const matchingChanged = matchingFields.some((field) =>
@@ -281,10 +321,58 @@ exports.deleteListing = async (req, res) => {
     }
 
     await Listing.findByIdAndDelete(req.params.id);
+    await storage.deletePublicUrls(
+      storage.BUCKETS.media,
+      listing.photos || [],
+      `listings/${listing.owner}/`
+    );
 
     res.json({ message: 'Listing removed' });
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+};
+
+exports.uploadListingPhoto = async (req, res) => {
+  if (req.user.restricted) {
+    return res.status(403).json({ message: 'Your account is restricted from posting new listings' });
+  }
+
+  try {
+    const path = storage.listingPhotoPath(req.user._id.toString(), req.file.mimetype);
+    await storage.uploadObject({
+      bucket: storage.BUCKETS.media,
+      path,
+      buffer: req.file.buffer,
+      contentType: req.file.mimetype,
+      cacheControl: '3600',
+    });
+    const url = storage.getPublicUrl(storage.BUCKETS.media, path);
+    res.status(201).json({ url });
+  } catch (error) {
+    res.status(error.status || 500).json({ message: error.message });
+  }
+};
+
+// Removes an uploaded listing photo that was not saved to any listing yet.
+exports.deleteUnattachedPhoto = async (req, res) => {
+  try {
+    const { url } = req.body;
+    if (!url || typeof url !== 'string') {
+      return res.status(400).json({ message: 'Photo url is required' });
+    }
+    const path = storage.storagePathFromPublicUrl(storage.BUCKETS.media, url);
+    if (!path || !path.startsWith(`listings/${req.user._id}/`)) {
+      return res.status(400).json({ message: 'Invalid photo' });
+    }
+    const attached = await Listing.exists({ photos: url });
+    if (attached) {
+      return res.json({ message: 'Photo is attached to a listing' });
+    }
+    await storage.deleteObjects(storage.BUCKETS.media, [path]);
+    res.json({ message: 'Photo removed' });
+  } catch (error) {
+    res.status(error.status || 500).json({ message: error.message });
   }
 };
 

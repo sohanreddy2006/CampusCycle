@@ -97,6 +97,20 @@ const deleteObjects = async (bucket, paths) => {
   }
 };
 
+const publicUrlPrefix = (bucket) => {
+  assertKnownBucket(bucket);
+  return `${String(config.SUPABASE_URL || '').replace(/\/+$/, '')}/storage/v1/object/public/${bucket}/`;
+};
+
+// Returns the object path for a URL that belongs to our public bucket, else null.
+const storagePathFromPublicUrl = (bucket, url) => {
+  if (!isStorageConfigured() || typeof url !== 'string') return null;
+  const prefix = publicUrlPrefix(bucket);
+  if (!url.startsWith(prefix)) return null;
+  const path = url.slice(prefix.length);
+  return path && !path.includes('..') ? path : null;
+};
+
 const getPublicUrl = (bucket, path) => {
   assertKnownBucket(bucket);
   const { data } = getStorageClient().storage.from(bucket).getPublicUrl(path);
@@ -104,6 +118,21 @@ const getPublicUrl = (bucket, path) => {
     throw new Error('Could not build public URL');
   }
   return data.publicUrl;
+};
+
+// Best-effort removal of public objects. Only objects under allowedPrefix are touched
+// so a request body can never delete another user's media.
+const deletePublicUrls = async (bucket, urls, allowedPrefix) => {
+  if (!isStorageConfigured()) return;
+  const paths = (Array.isArray(urls) ? urls : [urls])
+    .map((url) => storagePathFromPublicUrl(bucket, url))
+    .filter((path) => path && path.startsWith(allowedPrefix));
+  if (paths.length === 0) return;
+  try {
+    await deleteObjects(bucket, paths);
+  } catch (error) {
+    console.error('Storage cleanup failed:', error.message);
+  }
 };
 
 const createSignedUrl = async (bucket, path, expiresIn = 300) => {
@@ -133,6 +162,9 @@ module.exports = {
   verificationDocumentPath,
   uploadObject,
   deleteObjects,
+  publicUrlPrefix,
+  storagePathFromPublicUrl,
+  deletePublicUrls,
   getPublicUrl,
   createSignedUrl,
 };

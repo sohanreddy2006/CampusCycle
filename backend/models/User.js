@@ -37,6 +37,37 @@ const userSchema = new mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  verification: {
+    status: {
+      type: String,
+      enum: ['unverified', 'pending', 'approved', 'rejected'],
+      default: 'unverified',
+    },
+    // Path inside the private verification bucket; never selected by default.
+    documentPath: {
+      type: String,
+      default: '',
+      select: false,
+    },
+    note: {
+      type: String,
+      default: '',
+      maxlength: 500,
+    },
+    submittedAt: {
+      type: Date,
+      default: null,
+    },
+    reviewedAt: {
+      type: Date,
+      default: null,
+    },
+    reviewedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+  },
   role: {
     type: String,
     enum: ['student', 'moderator', 'admin'],
