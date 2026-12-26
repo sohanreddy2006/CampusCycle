@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import ProfileCard from '../components/profile/ProfileCard'
 import ProfileEdit from '../components/profile/ProfileEdit'
 import ProfileTabs from '../components/profile/ProfileTabs'
+import VerificationCard from '../components/profile/VerificationCard'
 import { LoaderCircle } from 'lucide-react'
 
 function Profile() {
@@ -35,6 +36,8 @@ function Profile() {
   return (
     <div className="max-w-4xl mx-auto py-8 px-4 space-y-8">
       <ProfileCard user={user} onEdit={() => setShowEditModal(true)} />
+
+      <VerificationCard />
 
       <ProfileTabs userId={user._id} />
 

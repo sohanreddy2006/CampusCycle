@@ -21,6 +21,7 @@ import {
   XCircle,
   LifeBuoy,
   ChevronRight,
+  BadgeCheck,
 } from 'lucide-react'
 
 const REPORT_ACTIONS = [
@@ -55,7 +56,20 @@ function StatCard({ label, value, hint, icon: Icon }) {
   )
 }
 
-const DASHBOARD_TABS = ['overview', 'reports', 'tickets', 'users']
+const DASHBOARD_TABS = ['overview', 'reports', 'tickets', 'verifications', 'users']
+
+const VERIFICATION_FILTERS = [
+  { id: 'pending', label: 'Pending' },
+  { id: 'approved', label: 'Approved' },
+  { id: 'rejected', label: 'Rejected' },
+  { id: 'all', label: 'All' },
+]
+
+const VERIFICATION_STATUS_STYLES = {
+  pending: 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40',
+  approved: 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/40',
+  rejected: 'bg-red-100 text-red-800 border-red-300 dark:bg-red-900/40 dark:text-red-300 dark:border-red-500/40',
+}
 
 const TICKET_FILTERS = [
   { id: 'open', label: 'Open' },
@@ -99,6 +113,12 @@ function Dashboard() {
   const [tickets, setTickets] = useState([])
   const [ticketCounts, setTicketCounts] = useState({})
   const [ticketsLoading, setTicketsLoading] = useState(false)
+
+  const [verificationFilter, setVerificationFilter] = useState('pending')
+  const [verifications, setVerifications] = useState([])
+  const [verificationCounts, setVerificationCounts] = useState({})
+  const [verificationsLoading, setVerificationsLoading] = useState(false)
+  const [verificationNotes, setVerificationNotes] = useState({})
 
   const changeTab = (id) => {
     setTab(id)
@@ -170,6 +190,19 @@ function Dashboard() {
     }
   }, [ticketFilter, ticketSearch])
 
+  const fetchVerifications = useCallback(async () => {
+    setVerificationsLoading(true)
+    try {
+      const res = await api.get('/admin/verifications', { params: { status: verificationFilter } })
+      setVerifications(res.data.verifications || [])
+      setVerificationCounts(res.data.counts || {})
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not load verifications')
+    } finally {
+      setVerificationsLoading(false)
+    }
+  }, [verificationFilter])
+
   useEffect(() => {
     if (isModerator && tab === 'overview') fetchStats()
   }, [isModerator, tab, fetchStats])
@@ -189,6 +222,19 @@ function Dashboard() {
     const timer = setTimeout(() => fetchTickets(), 300)
     return () => clearTimeout(timer)
   }, [isModerator, tab, fetchTickets])
+
+  useEffect(() => {
+    if (!isModerator || tab !== 'verifications') return
+    fetchVerifications()
+  }, [isModerator, tab, fetchVerifications])
+
+  // Keep the verification queue fresh as students submit or other staff review.
+  useEffect(() => {
+    if (!socket || !isModerator || tab !== 'verifications') return
+    const onQueueUpdated = () => fetchVerifications()
+    socket.on('verification:queue-updated', onQueueUpdated)
+    return () => socket.off('verification:queue-updated', onQueueUpdated)
+  }, [socket, isModerator, tab, fetchVerifications])
 
   // Keep the ticket queue counts fresh as students and other staff update tickets.
   useEffect(() => {
@@ -268,6 +314,25 @@ function Dashboard() {
       fetchStats()
     } catch (error) {
       toast.error(error.response?.data?.message || 'Could not suspend user')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const handleReviewVerification = async (userId, decision) => {
+    setBusyId(userId)
+    try {
+      const note = (verificationNotes[userId] || '').trim()
+      await api.put(`/admin/verifications/${userId}/${decision}`, { note })
+      toast.success(decision === 'approve' ? 'Student verified' : 'Verification rejected')
+      setVerificationNotes((prev) => {
+        const next = { ...prev }
+        delete next[userId]
+        return next
+      })
+      fetchVerifications()
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not review verification')
     } finally {
       setBusyId(null)
     }
@@ -355,6 +420,7 @@ function Dashboard() {
           { id: 'overview', label: 'Overview', icon: Shield },
           { id: 'reports', label: 'Reports', icon: Flag },
           { id: 'tickets', label: 'Tickets', icon: LifeBuoy },
+          { id: 'verifications', label: 'Verifications', icon: BadgeCheck },
           { id: 'users', label: 'Users', icon: Users },
         ].map((t) => (
           <button
@@ -764,6 +830,151 @@ function Dashboard() {
                         <ChevronRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Verifications */}
+      {tab === 'verifications' && (
+        <div className="space-y-4">
+          <div className="flex gap-2 flex-wrap">
+            {VERIFICATION_FILTERS.map((f) => {
+              const count = f.id === 'all'
+                ? (verificationCounts.all || 0)
+                : (verificationCounts[f.id] || 0)
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setVerificationFilter(f.id)}
+                  className={`px-3 py-1.5 rounded-full border-2 text-xs font-semibold transition-all ${
+                    verificationFilter === f.id
+                      ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100'
+                      : 'bg-white text-stone-600 border-stone-300 hover:bg-stone-100 dark:bg-stone-800 dark:text-stone-300 dark:border-stone-600'
+                  }`}
+                >
+                  {f.label} ({count})
+                </button>
+              )
+            })}
+          </div>
+
+          {verificationsLoading && verifications.length === 0 ? (
+            <div className="text-center py-12">
+              <LoaderCircle className="h-8 w-8 text-primary-600 animate-spin mx-auto" />
+            </div>
+          ) : verifications.length === 0 ? (
+            <div className="neo-card p-8 text-center text-sm text-stone-500 dark:text-stone-400">
+              No verification submissions in this view.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {verifications.map((v) => {
+                const isPending = v.status === 'pending'
+                const busy = busyId === v.user._id
+                return (
+                  <div key={v.user._id} className="neo-card p-4 space-y-3">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl border-2 border-stone-900 overflow-hidden flex-shrink-0 bg-stone-200 dark:border-stone-600 dark:bg-stone-800">
+                          {v.user.avatar ? (
+                            <img src={v.user.avatar} alt="" className="w-full h-full object-cover" />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center bg-primary-100 text-primary-800 font-bold dark:bg-primary-500/20 dark:text-primary-300">
+                              {v.user.name?.charAt(0).toUpperCase()}
+                            </div>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Link
+                              to={`/user/${v.user._id}`}
+                              className="font-bold text-stone-900 hover:underline dark:text-stone-100"
+                            >
+                              {v.user.name}
+                            </Link>
+                            <span className={`px-2.5 py-0.5 rounded-full border text-xs font-bold capitalize ${VERIFICATION_STATUS_STYLES[v.status] || ''}`}>
+                              {v.status}
+                            </span>
+                          </div>
+                          <p className="text-sm text-stone-500 truncate dark:text-stone-400">{v.user.email}</p>
+                          <p className="text-xs text-stone-500 dark:text-stone-400">
+                            Submitted {v.submittedAt ? formatDate(v.submittedAt) : '—'}
+                            {v.reviewedAt
+                              ? ` · Reviewed ${formatDate(v.reviewedAt)}${v.reviewedBy?.name ? ` by ${v.reviewedBy.name}` : ''}`
+                              : ''}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {v.documentUrl ? (
+                      <div className="space-y-1">
+                        <a href={v.documentUrl} target="_blank" rel="noreferrer" className="block w-fit" title="Open student ID in a new tab">
+                          <img
+                            src={v.documentUrl}
+                            alt={`Student ID submitted by ${v.user.name}`}
+                            className="max-h-44 max-w-full rounded-lg border-2 border-stone-900 object-contain bg-stone-100 dark:border-stone-600 dark:bg-stone-800"
+                          />
+                        </a>
+                        <a
+                          href={v.documentUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-block text-xs font-semibold text-primary-600 hover:underline dark:text-primary-400"
+                        >
+                          Open ID image in new tab
+                        </a>
+                      </div>
+                    ) : (
+                      <p className="text-xs text-stone-500 dark:text-stone-400">No ID image available.</p>
+                    )}
+
+                    {!isPending && v.note && (
+                      <p className="text-sm text-stone-600 dark:text-stone-300">
+                        <span className="font-semibold">Review note:</span> {v.note}
+                      </p>
+                    )}
+
+                    {isPending && (
+                      <div className="space-y-2 pt-2 border-t border-stone-200 dark:border-stone-700">
+                        <input
+                          type="text"
+                          value={verificationNotes[v.user._id] || ''}
+                          onChange={(e) =>
+                            setVerificationNotes((prev) => ({ ...prev, [v.user._id]: e.target.value }))
+                          }
+                          maxLength={500}
+                          placeholder="Optional note to the student (e.g. reason for rejection)"
+                          aria-label={`Review note for ${v.user.name}`}
+                          className="neo-input w-full px-3 py-2 text-sm"
+                        />
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleReviewVerification(v.user._id, 'approve')}
+                            disabled={busy}
+                            className="neo-btn-primary px-3 py-2 text-sm"
+                          >
+                            <CheckCircle2 className="h-4 w-4" />
+                            {busy ? 'Saving...' : 'Approve'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleReviewVerification(v.user._id, 'reject')}
+                            disabled={busy}
+                            className="neo-btn-secondary px-3 py-2 text-sm text-red-700 dark:text-red-400"
+                          >
+                            <XCircle className="h-4 w-4" />
+                            Reject
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )
               })}

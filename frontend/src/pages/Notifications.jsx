@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, CheckCheck, Trash2, MessageCircle, Tag, Clock, Package, LifeBuoy, Handshake } from 'lucide-react'
+import { Bell, CheckCheck, Trash2, MessageCircle, Tag, Clock, Package, LifeBuoy, Handshake, BadgeCheck } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../utils/api'
 import { useSocket } from '../context/SocketContext'
@@ -127,6 +127,8 @@ function Notifications() {
         return <LifeBuoy className="h-5 w-5 text-teal-600 dark:text-teal-400" />
       case 'match':
         return <Handshake className="h-5 w-5 text-primary-600 dark:text-primary-400" />
+      case 'verification':
+        return <BadgeCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
       default:
         return <Bell className="h-5 w-5 text-stone-500 dark:text-stone-400" />
     }

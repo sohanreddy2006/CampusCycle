@@ -1,11 +1,18 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { X, Plus, MapPin } from 'lucide-react'
+import { X, Plus, MapPin, LoaderCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../utils/api'
 import { LISTING_TYPES, CONDITIONS, CAMPUS_LOCATIONS } from '../utils/constants'
 import DomainSelect from '../components/common/DomainSelect'
+import {
+  IMAGE_ACCEPT,
+  MAX_LISTING_PHOTOS,
+  validateImageFile,
+  buildImageFormData,
+  imageUploadConfig,
+} from '../utils/upload'
 
 function CreateListing() {
   const { user } = useAuth()
@@ -37,6 +44,9 @@ function CreateListing() {
 
   const [tagInput, setTagInput] = useState('')
   const tagEnterRef = useRef(false)
+  const [uploadingPhotos, setUploadingPhotos] = useState(false)
+  const photoInputRef = useRef(null)
+  const newUploadsRef = useRef(new Set())
 
   useEffect(() => {
     fetchDomains()
@@ -131,6 +141,64 @@ function CreateListing() {
     }))
   }
 
+  const handlePhotoSelect = async (e) => {
+    const files = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (files.length === 0) return
+
+    const remaining = MAX_LISTING_PHOTOS - formData.photos.length
+    if (remaining <= 0) {
+      toast.error(`You can add up to ${MAX_LISTING_PHOTOS} photos`)
+      return
+    }
+    if (files.length > remaining) {
+      toast.error(`You can add up to ${MAX_LISTING_PHOTOS} photos (${remaining} slot${remaining === 1 ? '' : 's'} left)`)
+    }
+
+    setUploadingPhotos(true)
+    try {
+      for (const file of files.slice(0, remaining)) {
+        const validationError = validateImageFile(file)
+        if (validationError) {
+          toast.error(`${file.name}: ${validationError}`)
+          continue
+        }
+        try {
+          const res = await api.post('/listings/photos', buildImageFormData(file), imageUploadConfig)
+          const url = res.data.url
+          newUploadsRef.current.add(url)
+          setFormData((prev) => ({ ...prev, photos: [...prev.photos, url] }))
+        } catch (error) {
+          toast.error(error.response?.data?.message || `Could not upload ${file.name}`)
+        }
+      }
+    } finally {
+      setUploadingPhotos(false)
+    }
+  }
+
+  const handleRemovePhoto = (photo) => {
+    setFormData((prev) => ({
+      ...prev,
+      photos: prev.photos.filter((p) => p !== photo),
+    }))
+    if (newUploadsRef.current.has(photo)) {
+      newUploadsRef.current.delete(photo)
+      api.delete('/listings/photos', { data: { url: photo } }).catch(() => {})
+    }
+  }
+
+  const handleCancel = async () => {
+    const pendingUploads = [...newUploadsRef.current]
+    newUploadsRef.current.clear()
+    if (pendingUploads.length > 0) {
+      await Promise.allSettled(
+        pendingUploads.map((url) => api.delete('/listings/photos', { data: { url } }))
+      )
+    }
+    navigate(-1)
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (tagEnterRef.current) {
@@ -158,6 +226,7 @@ function CreateListing() {
       const res = isEdit
         ? await api.put(`/listings/${id}`, formData)
         : await api.post('/listings', formData)
+      newUploadsRef.current.clear()
       toast.success(isEdit ? 'Listing updated successfully!' : 'Listing created successfully!')
       navigate(`/listing/${res.data._id}`)
     } catch (error) {
@@ -215,17 +284,13 @@ function CreateListing() {
             <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Photos</label>
             <div className="flex gap-2.5 flex-wrap">
               {formData.photos.map((photo, i) => (
-                <div key={i} className="relative w-20 h-20">
-                  <img src={photo} alt="" className="w-full h-full object-cover rounded-lg border-2 border-stone-900" />
+                <div key={`${photo}-${i}`} className="relative w-20 h-20">
+                  <img src={photo} alt={`Listing photo ${i + 1}`} className="w-full h-full object-cover rounded-lg border-2 border-stone-900" />
                   <button
                     type="button"
-                    onClick={() =>
-                      setFormData((prev) => ({
-                        ...prev,
-                        photos: prev.photos.filter((_, j) => j !== i),
-                      }))
-                    }
+                    onClick={() => handleRemovePhoto(photo)}
                     className="absolute -top-2 -right-2 w-5 h-5 bg-red-600 text-white rounded-full flex items-center justify-center border border-stone-900"
+                    aria-label={`Remove photo ${i + 1}`}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -233,12 +298,25 @@ function CreateListing() {
               ))}
               <button
                 type="button"
-                className="w-20 h-20 border-2 border-dashed border-stone-400 rounded-lg flex items-center justify-center text-stone-400 hover:border-primary-600 hover:text-primary-600 dark:border-stone-600 dark:text-stone-500"
+                onClick={() => photoInputRef.current?.click()}
+                disabled={uploadingPhotos || formData.photos.length >= MAX_LISTING_PHOTOS}
+                className="w-20 h-20 border-2 border-dashed border-stone-400 rounded-lg flex items-center justify-center text-stone-400 hover:border-primary-600 hover:text-primary-600 disabled:opacity-50 disabled:cursor-not-allowed dark:border-stone-600 dark:text-stone-500"
+                aria-label="Add photos"
               >
-                <Plus className="h-6 w-6" />
+                {uploadingPhotos ? <LoaderCircle className="h-6 w-6 animate-spin" /> : <Plus className="h-6 w-6" />}
               </button>
+              <input
+                ref={photoInputRef}
+                type="file"
+                accept={IMAGE_ACCEPT}
+                multiple
+                onChange={handlePhotoSelect}
+                className="hidden"
+              />
             </div>
-            <p className="text-xs text-stone-500 mt-1.5 dark:text-stone-400">Image upload coming soon</p>
+            <p className="text-xs text-stone-500 mt-1.5 dark:text-stone-400">
+              JPG, PNG, WebP or GIF · up to {MAX_LISTING_PHOTOS} photos ({formData.photos.length}/{MAX_LISTING_PHOTOS}) · max 5 MB each
+            </p>
           </div>
         </div>
 
@@ -449,7 +527,7 @@ function CreateListing() {
 
         {/* Submit */}
         <div className="flex gap-4">
-          <button type="button" onClick={() => navigate(-1)} className="neo-btn-secondary flex-1 py-3 px-4 text-sm">
+          <button type="button" onClick={handleCancel} disabled={loading || uploadingPhotos} className="neo-btn-secondary flex-1 py-3 px-4 text-sm">
             Cancel
           </button>
           <button type="submit" disabled={loading} className="neo-btn-primary flex-1 py-3 px-4 text-sm">

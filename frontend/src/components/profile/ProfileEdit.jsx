@@ -1,7 +1,13 @@
-import { useState } from 'react'
-import { X, Camera } from 'lucide-react'
+import { useState, useRef } from 'react'
+import { X, Camera, LoaderCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../../utils/api'
+import {
+  IMAGE_ACCEPT,
+  validateImageFile,
+  buildImageFormData,
+  imageUploadConfig,
+} from '../../utils/upload'
 
 function ProfileEdit({ user, onClose, onUpdate }) {
   const [formData, setFormData] = useState({
@@ -9,11 +15,38 @@ function ProfileEdit({ user, onClose, onUpdate }) {
     bio: user.bio || '',
     phone: user.phone || '',
   })
+  const [avatar, setAvatar] = useState(user.avatar || '')
   const [loading, setLoading] = useState(false)
+  const [uploadingAvatar, setUploadingAvatar] = useState(false)
+  const avatarInputRef = useRef(null)
 
   const handleChange = (e) => {
     const { name, value } = e.target
     setFormData((prev) => ({ ...prev, [name]: value }))
+  }
+
+  const handleAvatarSelect = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+
+    const validationError = validateImageFile(file)
+    if (validationError) {
+      toast.error(validationError)
+      return
+    }
+
+    setUploadingAvatar(true)
+    try {
+      const res = await api.post('/users/avatar', buildImageFormData(file), imageUploadConfig)
+      setAvatar(res.data.avatar || '')
+      onUpdate(res.data)
+      toast.success('Avatar updated')
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not update avatar')
+    } finally {
+      setUploadingAvatar(false)
+    }
   }
 
   const handleSubmit = async (e) => {
@@ -49,8 +82,8 @@ function ProfileEdit({ user, onClose, onUpdate }) {
           <div className="flex justify-center">
             <div className="relative">
               <div className="w-20 h-20 rounded-2xl border-2 border-stone-900 bg-stone-200 overflow-hidden dark:border-stone-600 dark:bg-stone-800">
-                {user.avatar ? (
-                  <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
+                {avatar ? (
+                  <img src={avatar} alt={user.name} className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-primary-100 text-primary-800 text-2xl font-bold dark:bg-primary-500/20 dark:text-primary-300">
                     {user.name?.charAt(0).toUpperCase()}
@@ -59,12 +92,25 @@ function ProfileEdit({ user, onClose, onUpdate }) {
               </div>
               <button
                 type="button"
-                className="absolute -bottom-1 -right-1 p-1.5 bg-primary-600 text-white border-2 border-stone-900 rounded-full hover:bg-primary-700"
+                onClick={() => avatarInputRef.current?.click()}
+                disabled={uploadingAvatar}
+                className="absolute -bottom-1 -right-1 p-1.5 bg-primary-600 text-white border-2 border-stone-900 rounded-full hover:bg-primary-700 disabled:opacity-60"
+                aria-label="Change avatar"
               >
-                <Camera className="h-3.5 w-3.5" />
+                {uploadingAvatar ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
               </button>
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept={IMAGE_ACCEPT}
+                onChange={handleAvatarSelect}
+                className="hidden"
+              />
             </div>
           </div>
+          <p className="text-center text-xs text-stone-500 dark:text-stone-400">
+            {uploadingAvatar ? 'Uploading avatar...' : 'Click the camera to change your avatar (max 5 MB)'}
+          </p>
 
           <div>
             <label className="block text-sm font-semibold text-stone-700 mb-1 dark:text-stone-300">Name</label>
@@ -108,7 +154,7 @@ function ProfileEdit({ user, onClose, onUpdate }) {
             <button type="button" onClick={onClose} className="neo-btn-secondary flex-1 px-4 py-2 text-sm">
               Cancel
             </button>
-            <button type="submit" disabled={loading} className="neo-btn-primary flex-1 px-4 py-2 text-sm">
+            <button type="submit" disabled={loading || uploadingAvatar} className="neo-btn-primary flex-1 px-4 py-2 text-sm">
               {loading ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
