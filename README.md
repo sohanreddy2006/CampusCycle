@@ -69,6 +69,8 @@ SUPPLY → DEMAND → DISCOVERY → MATCHING → EXCHANGE/RENTAL → RATING & HI
 | ⭐ Ratings & Reputation | Two-way rating after completed exchanges |
 | 🚨 Reporting & Moderation | Human-first moderation workflow |
 | 🎫 Support Tickets | Structured channel for broader disputes |
+| 🖼️ Media Uploads | Listing photos (up to 5) and profile avatars stored in Supabase Storage with validation and cleanup |
+| 🪪 Student ID Verification | Students submit a private student ID photo; moderators review in the Dashboard → verified badge, notification, and live status update |
 | 📊 Admin Dashboard | Moderator tools for managing platform |
 
 ### Advanced Features (Phase 2)
@@ -299,6 +301,14 @@ SUPPLY → DEMAND → DISCOVERY → MATCHING → EXCHANGE/RENTAL → RATING & HI
   bio:            String,
   phone:          String,
   verified:       Boolean (default: false),
+  verification: {
+    status:       Enum ['unverified', 'pending', 'approved', 'rejected'],
+    documentPath: String (private storage path, excluded from queries by default),
+    note:         String (moderator review note),
+    submittedAt:  Date,
+    reviewedAt:   Date,
+    reviewedBy:   ObjectId ref User
+  },
   role:           Enum ['student', 'moderator', 'admin'],
   reputation: {
     rating:           Number,
@@ -320,7 +330,7 @@ SUPPLY → DEMAND → DISCOVERY → MATCHING → EXCHANGE/RENTAL → RATING & HI
   owner:          ObjectId ref User (required),
   title:          String (required),
   description:    String (required),
-  photos:         [String],
+  photos:         [String] (max 5; uploaded listing photo URLs),
   type:           Enum ['sell', 'rent', 'lend', 'donate'],
   price:          Number,
   rentPrice:      Number,
@@ -394,6 +404,9 @@ SUPPLY → DEMAND → DISCOVERY → MATCHING → EXCHANGE/RENTAL → RATING & HI
 |--------|-------|-------------|--------|
 | GET | `/api/users/:id` | Get user profile | Public |
 | PUT | `/api/users/profile` | Update profile | Protected |
+| POST | `/api/users/avatar` | Upload/replace avatar image (JPG/PNG/WebP/GIF, max 5 MB) | Protected |
+| GET | `/api/users/me/verification` | Get own student verification status and review note | Protected |
+| POST | `/api/users/me/verification` | Submit student ID photo for moderator review (private bucket) | Protected |
 | GET | `/api/users/:id/listings` | Get user's listings | Public |
 | GET | `/api/users/:id/ratings` | Get user's ratings | Public |
 
@@ -406,6 +419,8 @@ SUPPLY → DEMAND → DISCOVERY → MATCHING → EXCHANGE/RENTAL → RATING & HI
 | PUT | `/api/listings/:id` | Update listing | Protected |
 | DELETE | `/api/listings/:id` | Delete listing | Protected |
 | PUT | `/api/listings/:id/status` | Update status | Protected |
+| POST | `/api/listings/photos` | Upload a listing photo (JPG/PNG/WebP/GIF, max 5 MB) | Protected |
+| DELETE | `/api/listings/photos` | Delete one of your unattached uploaded photos (e.g. removed before saving) | Protected |
 | GET | `/api/listings/search` | Search listings | Public |
 
 ### Domains
@@ -462,6 +477,13 @@ SUPPLY → DEMAND → DISCOVERY → MATCHING → EXCHANGE/RENTAL → RATING & HI
 | GET | `/api/tickets/:id` | Get a single ticket and its conversation | Owner or Moderator/Admin |
 | POST | `/api/tickets/:id/messages` | Reply to a ticket | Owner or Moderator/Admin |
 | PUT | `/api/tickets/:id` | Claim/assign, change status, resolve, close, or reopen | Moderator/Admin |
+
+### Verifications
+| Method | Route | Description | Access |
+|--------|-------|-------------|--------|
+| GET | `/api/admin/verifications` | Verification queue (`status=pending\|approved\|rejected\|all`) with 10-minute signed ID preview URLs and counts | Moderator/Admin |
+| PUT | `/api/admin/verifications/:id/approve` | Approve a pending student ID (`{ note? }`) → verified badge + notification + realtime update | Moderator/Admin |
+| PUT | `/api/admin/verifications/:id/reject` | Reject a pending student ID (`{ note? }`) → notification with reason; student can resubmit | Moderator/Admin |
 
 ---
 
@@ -784,6 +806,49 @@ SUPPLY → DEMAND → DISCOVERY → MATCHING → EXCHANGE/RENTAL → RATING & HI
      └──────fulfill───────────┴──► fulfilled
 ```
 
+### Workflow H: Media Uploads & Student ID Verification
+```
+MEDIA (Supabase Storage)
+  Listing photos / avatars
+        │  POST /api/listings/photos or /api/users/avatar
+        ▼
+  Validate: JPG, PNG, WebP or GIF only (no SVG), max 5 MB, auth required
+        │
+        ▼
+  Public bucket: campuscycle-media
+  • listings/<userId>/<uuid>.<ext>   (max 5 photos per listing)
+  • avatars/<userId>/<uuid>.<ext>    (replaces previous avatar)
+        │
+        ▼
+  Listing saved with photo URLs
+  • Removing a photo on edit deletes the dropped object after save
+  • Deleting a listing deletes all of its uploaded photos
+  • Replacing an avatar deletes the old avatar object
+  • Photos uploaded then removed before saving are deleted immediately
+
+STUDENT ID VERIFICATION
+  unverified / rejected student (Profile → Student Verification)
+        │  POST /api/users/me/verification  (student ID image)
+        ▼
+  Private bucket: campuscycle-verification  →  verification/<userId>/<uuid>.<ext>
+  Status: pending (no public URL; path never returned by profile APIs)
+        │  Staff socket: verification:queue-updated
+        ▼
+  Dashboard → Verifications tab
+  GET /api/admin/verifications issues short-lived signed preview URLs (10 min)
+        │
+        ├── Approve (optional note) ──► verified = true, status = approved
+        │        └─ notification "Student verification approved" + socket verification:updated
+        │           Profile badge appears live; student cannot resubmit
+        │
+        └── Reject (optional note)  ──► verified = false, status = rejected
+                 └─ notification with reason + socket verification:updated
+                    Student sees note on Profile and can resubmit
+                    (resubmission deletes the previous rejected ID object)
+
+  Unverified students can still create listings and requests; the badge is informational.
+```
+
 ---
 
 ## ⚙️ Setup & Installation
@@ -885,7 +950,7 @@ Upload helper details (`backend/utils/storage.js`):
 - [x] Listing detail page
 - [x] Listing browse/grid page
 - [x] Edit/delete listings
-- [ ] Image upload (Supabase Storage)
+- [x] Image upload (Supabase Storage: listing photos + avatars)
 - [x] Domain/category seed data
 
 ### ⏳ Phase 2: Core Features (Week 2) - PENDING
@@ -912,6 +977,7 @@ Upload helper details (`backend/utils/storage.js`):
 - [ ] Admin/moderator dashboard
 - [ ] Notification system
 - [x] Support ticket system
+- [x] Student ID verification workflow (Profile upload → moderator review → verified badge)
 - [ ] Final testing & bug fixes
 
 ---
