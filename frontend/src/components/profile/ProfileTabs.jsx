@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Heart, Tag, Clock, Package, Trash2, Star } from 'lucide-react'
+import { Heart, Tag, Clock, Package, Trash2, Star, ClipboardList, ArrowRight } from 'lucide-react'
 import api from '../../utils/api'
 import { formatDate, formatRupees, getStatusColor, getTypeColor } from '../../utils/helpers'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -10,6 +10,7 @@ function ProfileTabs({ userId }) {
   const initialTab = searchParams.get('tab') || 'listings'
   const [activeTab, setActiveTab] = useState(initialTab)
   const [listings, setListings] = useState([])
+  const [requests, setRequests] = useState([])
   const [wishlist, setWishlist] = useState([])
   const [following, setFollowing] = useState([])
   const [history, setHistory] = useState([])
@@ -18,6 +19,7 @@ function ProfileTabs({ userId }) {
 
   const tabs = [
     { id: 'listings', label: 'My Listings', icon: Package },
+    { id: 'requests', label: 'My Requests', icon: ClipboardList },
     { id: 'wishlist', label: 'Wishlist', icon: Heart },
     { id: 'following', label: 'Following', icon: Tag },
     { id: 'history', label: 'History', icon: Clock },
@@ -47,6 +49,11 @@ function ProfileTabs({ userId }) {
         case 'listings': {
           const listingsRes = await api.get('/users/me/listings')
           setListings(listingsRes.data)
+          break
+        }
+        case 'requests': {
+          const requestsRes = await api.get('/requests/my')
+          setRequests(requestsRes.data)
           break
         }
         case 'wishlist': {
@@ -130,6 +137,44 @@ function ProfileTabs({ userId }) {
       toast.error('Could not remove item')
     }
   }
+
+  const renderRequests = () => (
+    <div className="space-y-3">
+      {requests.map((request) => (
+        <Link
+          key={request._id}
+          to={`/request/${request._id}`}
+          className="neo-card-interactive p-4 flex items-start gap-3"
+        >
+          <div className="w-10 h-10 rounded-lg bg-amber-100 border-2 border-stone-900 flex items-center justify-center flex-shrink-0 dark:bg-amber-500/20 dark:border-stone-600">
+            <ClipboardList className="h-5 w-5 text-amber-800 dark:text-amber-300" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-1">
+              <span className={`px-2.5 py-0.5 text-xs font-bold rounded-full ${getTypeColor(request.type)}`}>
+                {request.type.charAt(0).toUpperCase() + request.type.slice(1)}
+              </span>
+              <span className={`px-2.5 py-0.5 text-xs font-bold rounded-full ${getStatusColor(request.status)}`}>
+                {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
+              </span>
+            </div>
+            <h3 className="font-bold text-stone-900 truncate dark:text-stone-100">{request.title}</h3>
+            <p className="text-xs text-stone-500 mt-1 dark:text-stone-400">
+              {request.domain?.name || 'No domain'}
+              {request.category ? ` • ${request.category}` : ''}
+              {request.requiredDate ? ` • Needed by ${formatDate(request.requiredDate)}` : ''}
+            </p>
+            {request.matchedListing?.title && (
+              <p className="text-xs text-emerald-700 font-semibold mt-1 truncate dark:text-emerald-300">
+                Matched: {request.matchedListing.title}
+              </p>
+            )}
+          </div>
+          <ArrowRight className="h-4 w-4 text-stone-400 flex-shrink-0 mt-1 dark:text-stone-500" />
+        </Link>
+      ))}
+    </div>
+  )
 
   const renderWishlist = () => (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -284,6 +329,8 @@ function ProfileTabs({ userId }) {
     switch (activeTab) {
       case 'listings':
         return listings.length > 0 ? renderListings(listings) : renderEmpty('No listings yet')
+      case 'requests':
+        return requests.length > 0 ? renderRequests() : renderEmpty('No requests yet')
       case 'wishlist':
         return wishlist.length > 0 ? renderWishlist() : renderEmpty('No items in wishlist')
       case 'following':
