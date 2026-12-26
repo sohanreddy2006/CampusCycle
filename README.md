@@ -100,7 +100,7 @@ SUPPLY → DEMAND → DISCOVERY → MATCHING → EXCHANGE/RENTAL → RATING & HI
 | **Database** | MongoDB + Mongoose |
 | **Authentication** | JWT + bcrypt |
 | **Real-time** | Socket.io |
-| **File Storage** | Cloudinary |
+| **File Storage** | Supabase Storage |
 | **Icons** | Lucide React |
 | **Notifications** | React Hot Toast |
 
@@ -828,9 +828,37 @@ MONGODB_URI=mongodb://localhost:27017/campuscycle
 JWT_SECRET=your_secret_key
 JWT_EXPIRE=7d
 UNIVERSITY_EMAIL_DOMAIN=@your-university.edu
+
+# Supabase Storage (image uploads)
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+# Optional overrides (defaults shown)
+SUPABASE_MEDIA_BUCKET=campuscycle-media
+SUPABASE_VERIFICATION_BUCKET=campuscycle-verification
 ```
-Optional (image uploads): `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
 Registration only accepts university email addresses matching `UNIVERSITY_EMAIL_DOMAIN`.
+
+Supabase Storage uses the **service-role key on the backend only** — never expose it to the frontend.
+The key is used to create/manage buckets and upload/delete/sign objects.
+
+### Supabase Storage Setup
+1. Create a Supabase project and copy its Project URL and `service_role` key into `backend/.env`
+   as `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
+2. From `backend/`, create the two buckets and run a small upload/URL/delete check:
+   ```bash
+   npm run setup:storage
+   ```
+   - `campuscycle-media` — **public** bucket for listing photos (`listings/<userId>/<uuid>.<ext>`) and
+     profile avatars (`avatars/<userId>/<uuid>.<ext>`).
+   - `campuscycle-verification` — **private** bucket for student ID images
+     (`verification/<userId>/<uuid>.<ext>`); accessed only through short-lived signed URLs.
+3. Re-run `npm run setup:storage` any time to re-check credentials and bucket visibility.
+
+Upload helper details (`backend/utils/storage.js`):
+- Images only: `image/jpeg`, `image/png`, `image/webp`, `image/gif` (no SVG), max **5 MB** per file.
+- `buildObjectPath(prefix, mimeType)` is generic, so future chat image uploads can use
+  `chat/<conversationId>/<uuid>.<ext>` without changing the storage layer.
+- Multipart parsing/validation lives in `backend/middleware/upload.js` (`uploadSingleImage(fieldName)`).
 
 ---
 
@@ -857,7 +885,7 @@ Registration only accepts university email addresses matching `UNIVERSITY_EMAIL_
 - [x] Listing detail page
 - [x] Listing browse/grid page
 - [x] Edit/delete listings
-- [ ] Image upload (Cloudinary)
+- [ ] Image upload (Supabase Storage)
 - [x] Domain/category seed data
 
 ### ⏳ Phase 2: Core Features (Week 2) - PENDING

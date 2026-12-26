@@ -10,13 +10,15 @@
     "seed:demo": "node seeds/demo.js",
     "dedupe:conversations": "node scripts/dedupe-conversations.js",
     "sync:tags": "node scripts/sync-tags.js",
-    "make:admin": "node scripts/make-admin.js"
+    "make:admin": "node scripts/make-admin.js",
+    "setup:storage": "node scripts/setup-storage.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.11.0",
     "cors": "^2.8.6",
