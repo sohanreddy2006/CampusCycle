@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Request = require('../models/Request');
 const Listing = require('../models/Listing');
+const Domain = require('../models/Domain');
 const {
   getMatchReasons,
   findMatchingListings,
@@ -15,11 +16,15 @@ const MAX_TAG_LENGTH = 50;
 const MAX_CATEGORY_LENGTH = 100;
 const MAX_DURATION_LENGTH = 100;
 
-const validateDomain = (domain, { required = false } = {}) => {
+const validateDomain = async (domain, { required = false } = {}) => {
   if (domain === undefined || domain === null || String(domain).trim() === '') {
     return { error: required ? 'Domain is required' : null, value: undefined };
   }
   if (!mongoose.isValidObjectId(domain)) {
+    return { error: 'Invalid domain' };
+  }
+  const exists = await Domain.exists({ _id: domain });
+  if (!exists) {
     return { error: 'Invalid domain' };
   }
   return { value: domain };
@@ -122,7 +127,7 @@ exports.createRequest = async (req, res) => {
     const durationResult = parseText(duration, { field: 'Duration', max: MAX_DURATION_LENGTH });
     if (durationResult.error) return res.status(400).json({ message: durationResult.error });
 
-    const domainResult = validateDomain(domain, { required: true });
+    const domainResult = await validateDomain(domain, { required: true });
     if (domainResult.error) return res.status(400).json({ message: domainResult.error });
 
     const categoryResult = parseText(category, { field: 'Category', max: MAX_CATEGORY_LENGTH });
@@ -295,7 +300,7 @@ exports.updateRequest = async (req, res) => {
       updates.duration = result.value;
     }
     if (Object.prototype.hasOwnProperty.call(body, 'domain')) {
-      const result = validateDomain(body.domain, { required: true });
+      const result = await validateDomain(body.domain, { required: true });
       if (result.error) return res.status(400).json({ message: result.error });
       updates.domain = result.value;
     }

@@ -1,15 +1,20 @@
 const mongoose = require('mongoose');
 const Listing = require('../models/Listing');
+const Domain = require('../models/Domain');
 const User = require('../models/User');
 const Tag = require('../models/Tag');
 const Notification = require('../models/Notification');
 const { notifyMatchingRequesters } = require('../utils/matching');
 
-const validateDomain = (domain, { required = false } = {}) => {
+const validateDomain = async (domain, { required = false } = {}) => {
   if (domain === undefined || domain === null || String(domain).trim() === '') {
     return { error: required ? 'Domain is required' : null, value: undefined };
   }
   if (!mongoose.isValidObjectId(domain)) {
+    return { error: 'Invalid domain' };
+  }
+  const exists = await Domain.exists({ _id: domain });
+  if (!exists) {
     return { error: 'Invalid domain' };
   }
   return { value: domain };
@@ -34,7 +39,7 @@ exports.createListing = async (req, res) => {
       domain, category, subcategory, tags, location
     } = req.body;
 
-    const domainResult = validateDomain(domain, { required: true });
+    const domainResult = await validateDomain(domain, { required: true });
     if (domainResult.error) {
       return res.status(400).json({ message: domainResult.error });
     }
@@ -230,7 +235,7 @@ exports.updateListing = async (req, res) => {
     } = req.body;
 
     const hasDomain = Object.prototype.hasOwnProperty.call(req.body, 'domain');
-    const domainResult = hasDomain ? validateDomain(domain, { required: true }) : null;
+    const domainResult = hasDomain ? await validateDomain(domain, { required: true }) : null;
     if (domainResult?.error) {
       return res.status(400).json({ message: domainResult.error });
     }
