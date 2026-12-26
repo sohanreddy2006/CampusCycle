@@ -61,7 +61,8 @@ SUPPLY → DEMAND → DISCOVERY → MATCHING → EXCHANGE/RENTAL → RATING & HI
 | 📦 Resource Listings | Sell, Rent, Lend, Donate listing types |
 | 🔍 Search & Discovery | Keywords, tags, categories, domains, and filters |
 | 🏷️ Tag System | Flexible tags for discovery and matching |
-| 📋 Resource Requests | Students can declare unmet demand |
+| 📋 Resource Requests | Students declare unmet demand, see live matching listings, and track them in "My Requests" |
+| 🤝 Supply ↔ Demand Matching | Same-domain, type-compatible listings suggested for active requests with confirm match, unmatch, and owner notifications |
 | 🔔 Notifications | Match alerts, messages, rental reminders |
 | 💬 In-App Messaging | Buyer-seller, borrower-lender communication |
 | 📅 Reservations | Temporary item reservation system |
@@ -423,10 +424,16 @@ SUPPLY → DEMAND → DISCOVERY → MATCHING → EXCHANGE/RENTAL → RATING & HI
 ### Requests
 | Method | Route | Description | Access |
 |--------|-------|-------------|--------|
-| GET | `/api/requests` | Get all requests | Public |
-| POST | `/api/requests` | Create request | Protected |
-| PUT | `/api/requests/:id` | Update request | Protected |
-| DELETE | `/api/requests/:id` | Cancel request | Protected |
+| GET | `/api/requests` | Get requests (defaults to `status=active`) | Public |
+| GET | `/api/requests/my` | Get the logged-in user's requests | Protected |
+| POST | `/api/requests` | Create request (valid Domain required; notifies requester of existing matches) | Protected |
+| GET | `/api/requests/:id` | Get a single request | Public |
+| GET | `/api/requests/:id/matches` | Live matching listings for an active/matched request | Public |
+| PUT | `/api/requests/:id` | Update own active request (whitelisted fields only) | Owner |
+| PUT | `/api/requests/:id/match` | Confirm a suggested listing as the match | Owner |
+| PUT | `/api/requests/:id/unmatch` | Reopen a matched request (`matched → active`) | Owner |
+| PUT | `/api/requests/:id/fulfill` | Mark an active/matched request fulfilled (owner only) | Owner |
+| DELETE | `/api/requests/:id` | Cancel/delete request | Owner |
 
 ### Messages
 | Method | Route | Description | Access |
@@ -517,27 +524,33 @@ SUPPLY → DEMAND → DISCOVERY → MATCHING → EXCHANGE/RENTAL → RATING & HI
   • Type (buy/rent/borrow)
   • Required date
   • Duration
+  • Domain (required) + category/tags
          │
          ▼
   Request stored as Active
          │
          ▼
-  ┌─────────────────┐
-  │ New listing     │
-  │ matches?        │
-  └────────┬────────┘
-           │
-      ┌────┴────┐
-      │         │
-     YES       NO
-      │         │
-      ▼         ▼
-  Notification  Continue
-  Sent          Monitoring
-      │
-      ▼
-  Student views
-  & connects
+  Matching engine checks available listings
+  (same domain + compatible type + category/tag/title signal)
+         │
+    ┌────┴──────────────────────────┐
+    │                               │
+  Matches exist                 No matches yet
+    │                               │
+    ▼                               ▼
+  Summary notification       Continue monitoring
+  "N listings match..."      (new-listing / followed-tag alerts)
+    │                               │
+    └───────────────┬───────────────┘
+                    ▼
+  Open request → "Matching Listings" (live suggestions)
+                    │
+                    ▼
+  Confirm "Match with this listing"
+  → status: matched, listing owner notified
+                    │
+                    ▼
+  Mark as Fulfilled  or  "Looking Again" (matched → active)
 ```
 
 ### Workflow C: Complete Exchange
@@ -726,6 +739,51 @@ SUPPLY → DEMAND → DISCOVERY → MATCHING → EXCHANGE/RENTAL → RATING & HI
 19. (If abuse reported → Report workflow)
 ```
 
+### Workflow G: Supply ↔ Demand Matching
+```
+┌──────────────────────────────────────────────────────────────────┐
+│              REQUEST ↔ LISTING MATCHING WORKFLOW                  │
+└──────────────────────────────────────────────────────────────────┘
+
+  Request (status: active)          Listing (status: available)
+         │                                    │
+         └────────────────┬───────────────────┘
+                          ▼
+  Eligibility checks (all required)
+  • Different owners (cannot match own listing)
+  • Same Domain
+  • Compatible types
+      buy    → sell, donate
+      rent   → rent, lend
+      borrow → lend, donate
+                          │
+                          ▼
+  Relevance (at least one signal)
+  • Same category (case-insensitive)
+  • Shared normalized tag
+  • Shared meaningful title keyword
+    (stop words and very short words ignored)
+                          │
+                          ▼
+  Live suggestions: GET /api/requests/:id/matches
+  Computed on demand; no persisted suggestion list
+                          │
+                          ▼
+  Match notifications (type: "match")
+  • New / edited / reactivated listing → matching requesters
+  • New request with existing matches → requester summary
+  • Requester confirms a match → listing owner
+  • Request fulfilled using a listing → listing owner
+  Deduped per user + listing/request link; shared with tag alerts
+                          │
+                          ▼
+  active ──confirm match──► matched
+     ▲                        │
+     └──────unmatch───────────┘
+     │                        │
+     └──────fulfill───────────┴──► fulfilled
+```
+
 ---
 
 ## ⚙️ Setup & Installation
@@ -809,7 +867,8 @@ Registration only accepts university email addresses matching `UNIVERSITY_EMAIL_
 - [ ] Tag system (create, follow, browse)
 - [ ] Resource request creation
 - [ ] Request browsing page
-- [ ] Basic matching logic
+- [x] Supply ↔ demand request matching (live suggestions, confirm/unmatch, deduped notifications)
+- [x] "My Requests" profile tab
 - [ ] Reservation system
 - [ ] Status management
 - [ ] Wishlist functionality
