@@ -4,6 +4,7 @@ const Listing = require('../models/Listing');
 const Notification = require('../models/Notification');
 const User = require('../models/User');
 const Rating = require('../models/Rating');
+const { notifyMatchingRequesters } = require('../utils/matching');
 
 /**
  * Release every active reservation that has passed its expiry time.
@@ -29,6 +30,7 @@ exports.releaseExpiredReservations = async () => {
       listing.reservedBy = null;
       listing.reservedUntil = null;
       await listing.save();
+      await notifyMatchingRequesters(listing);
     }
 
     await Notification.create({
@@ -219,6 +221,7 @@ exports.cancelReservation = async (req, res) => {
       listing.reservedBy = null;
       listing.reservedUntil = null;
       await listing.save();
+      await notifyMatchingRequesters(listing);
     }
 
     const notifyUser = isRenter ? listing.owner : reservation.user;
@@ -272,6 +275,10 @@ exports.completeReservation = async (req, res) => {
     listing.reservedBy = null;
     listing.reservedUntil = null;
     await listing.save();
+
+    if (listing.status === 'available') {
+      await notifyMatchingRequesters(listing);
+    }
 
     // Both sides completed a real exchange.
     await User.updateMany(

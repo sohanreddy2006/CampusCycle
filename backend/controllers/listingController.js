@@ -3,6 +3,7 @@ const Listing = require('../models/Listing');
 const User = require('../models/User');
 const Tag = require('../models/Tag');
 const Notification = require('../models/Notification');
+const { notifyMatchingRequesters } = require('../utils/matching');
 
 const validateDomain = (domain, { required = false } = {}) => {
   if (domain === undefined || domain === null || String(domain).trim() === '') {
@@ -49,8 +50,15 @@ exports.createListing = async (req, res) => {
       $inc: { 'reputation.listings': 1 }
     });
 
-    if (tags && tags.length > 0) {
-      for (const tagName of tags) {
+    // Notify matching requesters first so a requester who follows a tag gets one
+    // specific match alert instead of both a match and a tag alert.
+    await notifyMatchingRequesters(listing);
+
+    const listingLink = `/listing/${listing._id}`;
+    const notifiedFollowers = new Set();
+
+    if (listing.tags && listing.tags.length > 0) {
+      for (const tagName of listing.tags) {
         if (!tagName || !tagName.trim()) continue;
         const slug = tagName.toLowerCase().replace(/\s+/g, '-');
         const tag = await Tag.findOneAndUpdate(
@@ -61,15 +69,20 @@ exports.createListing = async (req, res) => {
 
         if (tag && tag.followers && tag.followers.length > 0) {
           for (const followerId of tag.followers) {
-            if (followerId.toString() !== req.user._id.toString()) {
-              await Notification.create({
-                user: followerId,
-                type: 'tag_match',
-                title: 'New listing matches followed tag',
-                message: `A new listing "${title}" matches #${tagName}`,
-                link: `/listing/${listing._id}`,
-              });
-            }
+            const followerKey = followerId.toString();
+            if (followerKey === req.user._id.toString() || notifiedFollowers.has(followerKey)) continue;
+            notifiedFollowers.add(followerKey);
+
+            const alreadyNotified = await Notification.exists({ user: followerId, link: listingLink });
+            if (alreadyNotified) continue;
+
+            await Notification.create({
+              user: followerId,
+              type: 'tag_match',
+              title: 'New listing matches followed tag',
+              message: `A new listing "${title}" matches #${tag.name || tagName}`,
+              link: listingLink,
+            });
           }
         }
       }
@@ -236,6 +249,14 @@ exports.updateListing = async (req, res) => {
       { new: true, runValidators: true }
     );
 
+    const matchingFields = ['title', 'type', 'domain', 'category', 'tags'];
+    const matchingChanged = matchingFields.some((field) =>
+      Object.prototype.hasOwnProperty.call(req.body, field)
+    );
+    if (matchingChanged && updated && updated.status === 'available') {
+      await notifyMatchingRequesters(updated);
+    }
+
     res.json(updated);
   } catch (error) {
     sendControllerError(res, error);
@@ -284,8 +305,13 @@ exports.updateStatus = async (req, res) => {
       return res.status(400).json({ message: 'Invalid listing status' });
     }
 
+    const previousStatus = listing.status;
     listing.status = status;
     await listing.save();
+
+    if (status === 'available' && previousStatus !== 'available') {
+      await notifyMatchingRequesters(listing);
+    }
 
     res.json(listing);
   } catch (error) {
