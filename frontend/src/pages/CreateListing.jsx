@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { X, Plus, MapPin } from 'lucide-react'
@@ -36,6 +36,7 @@ function CreateListing() {
   })
 
   const [tagInput, setTagInput] = useState('')
+  const tagEnterRef = useRef(false)
 
   useEffect(() => {
     fetchDomains()
@@ -101,11 +102,25 @@ function CreateListing() {
   const handleTagKeyDown = (e) => {
     if (e.key === 'Enter' || e.key === ',') {
       e.preventDefault()
+      e.stopPropagation()
+      if (e.key === 'Enter') {
+        // Ignore the implicit form submission this Enter key could trigger.
+        tagEnterRef.current = true
+        setTimeout(() => {
+          tagEnterRef.current = false
+        }, 0)
+      }
       const tag = tagInput.trim().toLowerCase()
       if (tag && !formData.tags.includes(tag)) {
         setFormData((prev) => ({ ...prev, tags: [...prev.tags, tag] }))
       }
       setTagInput('')
+    }
+  }
+
+  const preventTagEnterSubmit = (e) => {
+    if (e.key === 'Enter' && e.target?.dataset?.tagInput === 'true') {
+      e.preventDefault()
     }
   }
 
@@ -118,6 +133,10 @@ function CreateListing() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    if (tagEnterRef.current) {
+      tagEnterRef.current = false
+      return
+    }
 
     if (!formData.title || !formData.description || !formData.type) {
       toast.error('Please fill in all required fields')
@@ -161,7 +180,7 @@ function CreateListing() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} onKeyDownCapture={preventTagEnterSubmit} className="space-y-6">
         {/* Basic Info */}
         <div className="neo-card p-6 space-y-4">
           <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">Basic Information</h2>
@@ -407,6 +426,7 @@ function CreateListing() {
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
               onKeyDown={handleTagKeyDown}
+              data-tag-input="true"
               className="neo-input w-full px-4 py-2 text-sm"
               placeholder="Type a tag and press Enter"
             />
