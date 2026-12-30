@@ -14,10 +14,11 @@ const {
 } = require('../controllers/listingController');
 const { protect, optionalAuth } = require('../middleware/auth');
 const { uploadSingleImage } = require('../middleware/upload');
+const { uploadLimiter } = require('../middleware/rateLimit');
 
 router.get('/', optionalAuth, getListings);
 router.get('/my', protect, getMyListings);
-router.post('/photos', protect, uploadSingleImage('image'), uploadListingPhoto);
+router.post('/photos', protect, uploadLimiter, uploadSingleImage('image'), uploadListingPhoto);
 router.delete('/photos', protect, deleteUnattachedPhoto);
 router.get('/:id', optionalAuth, getListing);
 router.post('/', protect, createListing);
