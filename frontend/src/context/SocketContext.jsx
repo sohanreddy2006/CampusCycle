@@ -4,8 +4,22 @@ import { useAuth } from './AuthContext'
 
 const SocketContext = createContext(null)
 
-// Netlify can't proxy WebSockets, so production connects to the API host directly
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || '/'
+function resolveSocketUrl() {
+  const explicitUrl = import.meta.env.VITE_SOCKET_URL
+  if (explicitUrl) return explicitUrl.replace(/\/+$/, '')
+
+  const apiUrl = import.meta.env.VITE_API_URL
+  if (!apiUrl) return '/'
+  try {
+    return new URL(apiUrl, window.location.origin).origin
+  } catch {
+    return '/'
+  }
+}
+
+// Same-origin by default (Vite proxy in dev). Production builds use
+// VITE_SOCKET_URL when set, otherwise the origin of VITE_API_URL.
+const SOCKET_URL = resolveSocketUrl()
 
 export function SocketProvider({ children }) {
   const { user } = useAuth()

@@ -11,7 +11,21 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b1116' : '#0d9488')
   }, [theme])
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const onChange = (event) => {
+      const stored = localStorage.getItem('theme')
+      if (stored !== 'dark' && stored !== 'light') {
+        setTheme(event.matches ? 'dark' : 'light')
+      }
+    }
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
 
   const toggleTheme = () => {
     setTheme((prev) => {
