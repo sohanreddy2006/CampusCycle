@@ -1,5 +1,5 @@
 const multer = require('multer');
-const { MAX_IMAGE_SIZE_BYTES, isAllowedImageMime } = require('../utils/storage');
+const { MAX_IMAGE_SIZE_BYTES, isAllowedImageMime, detectImageMime } = require('../utils/storage');
 
 const imageUpload = multer({
   storage: multer.memoryStorage(),
@@ -38,6 +38,12 @@ const uploadSingleImage = (fieldName) => (req, res, next) => {
     if (req.file.size === 0) {
       return res.status(400).json({ message: 'Image file is empty' });
     }
+    const detectedMime = detectImageMime(req.file.buffer);
+    if (!detectedMime) {
+      return res.status(400).json({ message: 'File content is not a valid JPG, PNG, WebP, or GIF image' });
+    }
+    // Trust the detected type, not the client-supplied one, for the stored extension and content type.
+    req.file.mimetype = detectedMime;
     next();
   });
 };
