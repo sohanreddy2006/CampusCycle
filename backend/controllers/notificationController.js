@@ -7,11 +7,12 @@ const countUnread = (userId) =>
 
 exports.getNotifications = async (req, res) => {
   try {
-    const { page = 1, limit = 20 } = req.query;
+    const page = Math.min(Math.max(parseInt(req.query.page, 10) || 1, 1), 10000);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
 
     const notifications = await Notification.find({ user: req.user._id })
       .sort({ createdAt: -1 })
-      .limit(limit * 1)
+      .limit(limit)
       .skip((page - 1) * limit);
 
     const total = await Notification.countDocuments({ user: req.user._id });

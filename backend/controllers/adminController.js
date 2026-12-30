@@ -96,19 +96,22 @@ exports.getStats = async (req, res) => {
 
 exports.getUsers = async (req, res) => {
   try {
-    const { search, role, status, page = 1, limit = 20 } = req.query;
+    const search = typeof req.query.search === 'string' ? req.query.search.trim().slice(0, 100) : '';
+    const role = typeof req.query.role === 'string' ? req.query.role : '';
+    const status = typeof req.query.status === 'string' ? req.query.status : '';
     const query = {};
 
-    if (search && search.trim()) {
-      const regex = new RegExp(escapeRegex(search.trim()), 'i');
+    if (search) {
+      const regex = new RegExp(escapeRegex(search), 'i');
       query.$or = [{ name: regex }, { email: regex }];
     }
-    if (role && role !== 'all') query.role = role;
+    if (['student', 'moderator', 'admin'].includes(role)) query.role = role;
+    else if (role && role !== 'all') query._id = null;
     if (status === 'active') query.isActive = true;
     if (status === 'suspended') query.isActive = false;
 
-    const pageNum = Math.max(parseInt(page, 10) || 1, 1);
-    const limitNum = Math.min(Math.max(parseInt(limit, 10) || 20, 1), 100);
+    const pageNum = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limitNum = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 100);
 
     const [users, total] = await Promise.all([
       User.find(query)

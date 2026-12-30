@@ -8,6 +8,9 @@ const isParticipant = (conversation, userId) =>
   conversation.participants.some((p) => p.toString() === userId.toString());
 
 const findConversationForUser = async (id, userId) => {
+  if (!mongoose.isValidObjectId(id)) {
+    return { error: { status: 404, message: 'Conversation not found' } };
+  }
   const conversation = await Conversation.findById(id);
   if (!conversation) return { error: { status: 404, message: 'Conversation not found' } };
   if (!isParticipant(conversation, userId)) {
@@ -54,19 +57,21 @@ exports.getConversations = async (req, res) => {
 
 exports.openConversation = async (req, res) => {
   try {
-    const { userId, listingId } = req.body;
+    const { userId, listingId } = req.body || {};
 
-    if (!userId) {
+    if (typeof userId !== 'string' || !userId.trim()) {
       return res.status(400).json({ message: 'userId is required' });
     }
-    if (userId.toString() === req.user._id.toString()) {
+    if (userId === req.user._id.toString()) {
       return res.status(400).json({ message: 'Cannot start a conversation with yourself' });
     }
     if (!mongoose.isValidObjectId(userId)) {
       return res.status(400).json({ message: 'Invalid userId' });
     }
-    if (listingId && !mongoose.isValidObjectId(listingId)) {
-      return res.status(400).json({ message: 'Invalid listingId' });
+    if (listingId !== undefined && listingId !== null && listingId !== '') {
+      if (typeof listingId !== 'string' || !mongoose.isValidObjectId(listingId)) {
+        return res.status(400).json({ message: 'Invalid listingId' });
+      }
     }
 
     const other = await User.findById(userId).select('name avatar');
@@ -124,11 +129,12 @@ exports.getMessages = async (req, res) => {
     const { conversation, error } = await findConversationForUser(req.params.id, req.user._id);
     if (error) return res.status(error.status).json({ message: error.message });
 
-    const { page = 1, limit = 50 } = req.query;
+    const page = Math.min(Math.max(parseInt(req.query.page, 10) || 1, 1), 10000);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 100);
     const messages = await Message.find({ conversation: conversation._id })
       .populate('sender', 'name avatar')
       .sort({ createdAt: -1 })
-      .limit(limit * 1)
+      .limit(limit)
       .skip((page - 1) * limit);
     const total = await Message.countDocuments({ conversation: conversation._id });
 
@@ -136,7 +142,7 @@ exports.getMessages = async (req, res) => {
       messages,
       total,
       totalPages: Math.ceil(total / limit),
-      currentPage: Number(page),
+      currentPage: page,
     });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -148,7 +154,7 @@ exports.sendMessage = async (req, res) => {
     const { conversation, error } = await findConversationForUser(req.params.id, req.user._id);
     if (error) return res.status(error.status).json({ message: error.message });
 
-    const content = typeof req.body.content === 'string' ? req.body.content.trim() : '';
+    const content = typeof req.body?.content === 'string' ? req.body.content.trim() : '';
     if (!content) {
       return res.status(400).json({ message: 'Message content is required' });
     }

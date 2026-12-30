@@ -188,6 +188,9 @@ exports.getReceivedReservations = async (req, res) => {
 
 exports.cancelReservation = async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ message: 'Reservation not found' });
+    }
     const reservation = await Reservation.findById(req.params.id);
 
     if (!reservation) {
@@ -241,6 +244,9 @@ exports.cancelReservation = async (req, res) => {
 
 exports.completeReservation = async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ message: 'Reservation not found' });
+    }
     const reservation = await Reservation.findById(req.params.id);
 
     if (!reservation) {
@@ -303,6 +309,9 @@ exports.completeReservation = async (req, res) => {
 
 exports.getListingReservations = async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.listingId)) {
+      return res.json([]);
+    }
     await exports.releaseExpiredReservations();
 
     const reservations = await Reservation.find({

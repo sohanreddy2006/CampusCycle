@@ -8,16 +8,41 @@ const { notifyMatchingRequesters } = require('../utils/matching');
 const storage = require('../utils/storage');
 
 const MAX_LISTING_PHOTOS = 5;
+const MAX_PHOTO_URL_LENGTH = 2048;
+const MAX_SEARCH_LENGTH = 100;
+const SORT_OPTIONS = ['-createdAt', 'createdAt', 'price', '-price', 'views', '-views', 'title', '-title'];
 
-const parsePhotos = (photos) => {
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const queryString = (value) => (typeof value === 'string' ? value.trim() : '');
+
+// Photos must be uploads owned by this user. Photos already on the listing are kept as-is,
+// which preserves the inline SVG data URIs on seeded demo listings without letting new ones be injected.
+const parsePhotos = (photos, ownerId, existingPhotos = []) => {
   if (!Array.isArray(photos)) {
     return { error: 'Photos must be an array' };
   }
-  const cleaned = photos
-    .map((photo) => (typeof photo === 'string' ? photo.trim() : ''))
-    .filter(Boolean);
+  const cleaned = [];
+  for (const photo of photos) {
+    if (typeof photo !== 'string') {
+      return { error: 'Each photo must be an uploaded image' };
+    }
+    const value = photo.trim();
+    if (value) cleaned.push(value);
+  }
   if (cleaned.length > MAX_LISTING_PHOTOS) {
     return { error: `You can add up to ${MAX_LISTING_PHOTOS} photos` };
+  }
+  const existing = new Set(Array.isArray(existingPhotos) ? existingPhotos : []);
+  for (const value of cleaned) {
+    if (value.length > MAX_PHOTO_URL_LENGTH) {
+      return { error: 'Photo URL is too long' };
+    }
+    const uploadedPath = storage.storagePathFromPublicUrl(storage.BUCKETS.media, value);
+    const isOwnUpload = Boolean(uploadedPath && uploadedPath.startsWith(`listings/${ownerId}/`));
+    if (!isOwnUpload && !existing.has(value)) {
+      return { error: 'Each photo must be an uploaded image' };
+    }
   }
   return { value: cleaned };
 };
@@ -60,7 +85,9 @@ exports.createListing = async (req, res) => {
       return res.status(400).json({ message: domainResult.error });
     }
 
-    const photosResult = photos === undefined ? { value: undefined } : parsePhotos(photos);
+    const photosResult = photos === undefined
+      ? { value: undefined }
+      : parsePhotos(photos, req.user._id.toString());
     if (photosResult.error) {
       return res.status(400).json({ message: photosResult.error });
     }
@@ -122,11 +149,17 @@ exports.createListing = async (req, res) => {
 
 exports.getListings = async (req, res) => {
   try {
-    const {
-      page = 1, limit = 12, search, type, domain,
-      category, condition, minPrice, maxPrice,
-      location, status = 'available', sort = '-createdAt'
-    } = req.query;
+    const page = Math.min(Math.max(parseInt(queryString(req.query.page), 10) || 1, 1), 10000);
+    const limit = Math.min(Math.max(parseInt(queryString(req.query.limit), 10) || 12, 1), 50);
+    const search = queryString(req.query.search).slice(0, MAX_SEARCH_LENGTH);
+    const type = queryString(req.query.type);
+    const domain = queryString(req.query.domain);
+    const category = queryString(req.query.category);
+    const condition = queryString(req.query.condition);
+    const location = queryString(req.query.location);
+    const status = queryString(req.query.status) || 'available';
+    const sortParam = queryString(req.query.sort);
+    const sort = SORT_OPTIONS.includes(sortParam) ? sortParam : '-createdAt';
 
     const isStaff = Boolean(req.user && ['admin', 'moderator'].includes(req.user.role));
     let query;
@@ -139,28 +172,35 @@ exports.getListings = async (req, res) => {
     }
 
     if (search) {
+      const regex = new RegExp(escapeRegex(search), 'i');
       query.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
-        { tags: { $in: [new RegExp(search, 'i')] } },
+        { title: regex },
+        { description: regex },
+        { tags: { $in: [regex] } },
       ];
     }
     if (type) query.type = type;
-    if (domain) query.domain = domain;
+    if (domain) {
+      if (mongoose.isValidObjectId(domain)) query.domain = domain;
+      else query._id = null;
+    }
     if (category) query.category = category;
     if (condition) query.condition = condition;
     if (location) query.location = location;
-    if (minPrice || maxPrice) {
+    const minPriceValue = Number(queryString(req.query.minPrice));
+    const maxPriceValue = Number(queryString(req.query.maxPrice));
+    if ((queryString(req.query.minPrice) && Number.isFinite(minPriceValue))
+      || (queryString(req.query.maxPrice) && Number.isFinite(maxPriceValue))) {
       query.price = {};
-      if (minPrice) query.price.$gte = Number(minPrice);
-      if (maxPrice) query.price.$lte = Number(maxPrice);
+      if (queryString(req.query.minPrice) && Number.isFinite(minPriceValue)) query.price.$gte = minPriceValue;
+      if (queryString(req.query.maxPrice) && Number.isFinite(maxPriceValue)) query.price.$lte = maxPriceValue;
     }
 
     const listings = await Listing.find(query)
       .populate('owner', 'name avatar verified')
       .populate('domain', 'name slug icon')
       .sort(sort)
-      .limit(limit * 1)
+      .limit(limit)
       .skip((page - 1) * limit);
 
     const total = await Listing.countDocuments(query);
@@ -263,7 +303,7 @@ exports.updateListing = async (req, res) => {
 
     let photosResult = { value: undefined };
     if (photos !== undefined) {
-      photosResult = parsePhotos(photos);
+      photosResult = parsePhotos(photos, req.user._id.toString(), listing.photos || []);
       if (photosResult.error) {
         return res.status(400).json({ message: photosResult.error });
       }
@@ -425,6 +465,9 @@ exports.getMyListings = async (req, res) => {
 
 exports.getListingsByDomain = async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.domainId)) {
+      return res.json([]);
+    }
     const listings = await Listing.find({
       domain: req.params.domainId,
       status: 'available',

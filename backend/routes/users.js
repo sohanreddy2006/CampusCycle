@@ -3,7 +3,6 @@ const router = express.Router();
 const {
   getProfile,
   updateProfile,
-  updateAvatar,
   getPublicProfile,
   getUserListings,
   getMyListings,
@@ -18,14 +17,14 @@ const {
 } = require('../controllers/userController');
 const { protect } = require('../middleware/auth');
 const { uploadSingleImage } = require('../middleware/upload');
+const { uploadLimiter, verificationLimiter } = require('../middleware/rateLimit');
 
 router.get('/profile', protect, getProfile);
 router.put('/profile', protect, updateProfile);
-router.put('/avatar', protect, updateAvatar);
-router.post('/avatar', protect, uploadSingleImage('image'), uploadAvatar);
+router.post('/avatar', protect, uploadLimiter, uploadSingleImage('image'), uploadAvatar);
 
 router.get('/me/verification', protect, getMyVerification);
-router.post('/me/verification', protect, uploadSingleImage('image'), submitVerification);
+router.post('/me/verification', protect, verificationLimiter, uploadSingleImage('image'), submitVerification);
 
 router.get('/me/wishlist', protect, getWishlist);
 router.get('/me/following', protect, getFollowedTags);

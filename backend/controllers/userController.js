@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const User = require('../models/User');
 const Listing = require('../models/Listing');
 const Tag = require('../models/Tag');
@@ -16,30 +17,47 @@ exports.getProfile = async (req, res) => {
 
 exports.updateProfile = async (req, res) => {
   try {
-    const { name, bio, phone } = req.body;
+    const { name, bio, phone } = req.body || {};
+    const updates = {};
+
+    if (name !== undefined) {
+      if (typeof name !== 'string' || !name.trim()) {
+        return res.status(400).json({ message: 'Name is required' });
+      }
+      const trimmedName = name.trim();
+      if (trimmedName.length > 80) {
+        return res.status(400).json({ message: 'Name cannot exceed 80 characters' });
+      }
+      updates.name = trimmedName;
+    }
+    if (bio !== undefined) {
+      if (typeof bio !== 'string') {
+        return res.status(400).json({ message: 'Bio must be text' });
+      }
+      if (bio.length > 500) {
+        return res.status(400).json({ message: 'Bio cannot exceed 500 characters' });
+      }
+      updates.bio = bio;
+    }
+    if (phone !== undefined) {
+      if (typeof phone !== 'string') {
+        return res.status(400).json({ message: 'Phone must be text' });
+      }
+      const trimmedPhone = phone.trim();
+      if (trimmedPhone.length > 30) {
+        return res.status(400).json({ message: 'Phone cannot exceed 30 characters' });
+      }
+      updates.phone = trimmedPhone;
+    }
+
     const user = await User.findById(req.user._id);
-
-    if (name) user.name = name;
-    if (bio !== undefined) user.bio = bio;
-    if (phone !== undefined) user.phone = phone;
-
+    Object.assign(user, updates);
     await user.save();
     res.json(user);
   } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
-
-exports.updateAvatar = async (req, res) => {
-  try {
-    const { avatar } = req.body;
-    const user = await User.findByIdAndUpdate(
-      req.user._id,
-      { avatar },
-      { new: true }
-    );
-    res.json(user);
-  } catch (error) {
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({ message: Object.values(error.errors).map((val) => val.message).join(', ') });
+    }
     res.status(500).json({ message: error.message });
   }
 };
@@ -142,6 +160,9 @@ exports.submitVerification = async (req, res) => {
 
 exports.getPublicProfile = async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ message: 'User not found' });
+    }
     const user = await User.findById(req.params.id).select('-email -phone -isActive -suspendedUntil -wishlist');
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
@@ -154,6 +175,9 @@ exports.getPublicProfile = async (req, res) => {
 
 exports.getUserListings = async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ message: 'User not found' });
+    }
     const listings = await Listing.find({ owner: req.params.id, status: { $ne: 'removed' } })
       .populate('domain', 'name slug icon')
       .sort({ createdAt: -1 });
@@ -189,8 +213,11 @@ exports.getWishlist = async (req, res) => {
 
 exports.addToWishlist = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id);
     const listingId = req.params.listingId;
+    if (!mongoose.isValidObjectId(listingId)) {
+      return res.status(400).json({ message: 'Invalid listing id' });
+    }
+    const user = await User.findById(req.user._id);
 
     const index = user.wishlist.indexOf(listingId);
     if (index > -1) {

@@ -71,11 +71,17 @@ exports.toggleFollow = async (req, res) => {
   }
 };
 
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const MAX_TAG_NAME_LENGTH = 50;
+
 exports.searchTags = async (req, res) => {
   try {
-    const query = req.params.query;
+    const query = typeof req.params.query === 'string' ? req.params.query.trim().slice(0, MAX_TAG_NAME_LENGTH) : '';
+    if (!query) {
+      return res.json([]);
+    }
     const tags = await Tag.find({
-      name: { $regex: query, $options: 'i' },
+      name: { $regex: escapeRegex(query), $options: 'i' },
     })
       .sort({ count: -1 })
       .limit(10);
@@ -88,8 +94,18 @@ exports.searchTags = async (req, res) => {
 
 exports.createTag = async (req, res) => {
   try {
-    const { name } = req.body;
-    const slug = name.toLowerCase().replace(/\s+/g, '-');
+    const rawName = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    if (!rawName) {
+      return res.status(400).json({ message: 'Tag name is required' });
+    }
+    if (rawName.length > MAX_TAG_NAME_LENGTH) {
+      return res.status(400).json({ message: `Tag name cannot exceed ${MAX_TAG_NAME_LENGTH} characters` });
+    }
+    const name = rawName.toLowerCase();
+    const slug = name.replace(/\s+/g, '-');
+    if (!/^[a-z0-9][a-z0-9+#. &'-]*$/.test(name) || !slug) {
+      return res.status(400).json({ message: 'Tag name contains unsupported characters' });
+    }
 
     const existing = await Tag.findOne({ slug });
     if (existing) {
@@ -97,7 +113,7 @@ exports.createTag = async (req, res) => {
     }
 
     const tag = await Tag.create({
-      name: name.toLowerCase(),
+      name,
       slug,
       followers: [req.user._id],
     });

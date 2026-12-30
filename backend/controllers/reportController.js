@@ -134,6 +134,9 @@ exports.getReports = async (req, res) => {
 
 exports.startReview = async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ message: 'Report not found' });
+    }
     const report = await Report.findById(req.params.id);
     if (!report) {
       return res.status(404).json({ message: 'Report not found' });
@@ -159,7 +162,10 @@ exports.startReview = async (req, res) => {
 
 exports.resolveReport = async (req, res) => {
   try {
-    const { action, decision, durationDays } = req.body;
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ message: 'Report not found' });
+    }
+    const { action, decision, durationDays } = req.body || {};
 
     if (!ACTIONS.includes(action)) {
       return res.status(400).json({ message: 'Invalid moderation action' });

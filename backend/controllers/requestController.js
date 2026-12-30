@@ -11,10 +11,15 @@ const {
 } = require('../utils/matching');
 
 const REQUEST_TYPES = ['buy', 'rent', 'borrow'];
+const REQUEST_SORTS = ['-createdAt', 'createdAt', 'requiredDate', '-requiredDate', 'title', '-title'];
+const MAX_SEARCH_LENGTH = 100;
 const MAX_TAGS = 10;
 const MAX_TAG_LENGTH = 50;
 const MAX_CATEGORY_LENGTH = 100;
 const MAX_DURATION_LENGTH = 100;
+
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const queryString = (value) => (typeof value === 'string' ? value.trim() : '');
 
 const validateDomain = async (domain, { required = false } = {}) => {
   if (domain === undefined || domain === null || String(domain).trim() === '') {
@@ -162,29 +167,38 @@ exports.createRequest = async (req, res) => {
 
 exports.getRequests = async (req, res) => {
   try {
-    const {
-      page = 1, limit = 12, search, type,
-      domain, category, status = 'active', sort = '-createdAt',
-    } = req.query;
+    const page = Math.min(Math.max(parseInt(queryString(req.query.page), 10) || 1, 1), 10000);
+    const limit = Math.min(Math.max(parseInt(queryString(req.query.limit), 10) || 12, 1), 50);
+    const search = queryString(req.query.search).slice(0, MAX_SEARCH_LENGTH);
+    const type = queryString(req.query.type);
+    const domain = queryString(req.query.domain);
+    const category = queryString(req.query.category);
+    const status = queryString(req.query.status) || 'active';
+    const sortParam = queryString(req.query.sort);
+    const sort = REQUEST_SORTS.includes(sortParam) ? sortParam : '-createdAt';
 
     const query = { status };
 
     if (search) {
+      const regex = new RegExp(escapeRegex(search), 'i');
       query.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
-        { tags: { $in: [new RegExp(search, 'i')] } },
+        { title: regex },
+        { description: regex },
+        { tags: { $in: [regex] } },
       ];
     }
     if (type) query.type = type;
-    if (domain) query.domain = domain;
+    if (domain) {
+      if (mongoose.isValidObjectId(domain)) query.domain = domain;
+      else query._id = null;
+    }
     if (category) query.category = category;
 
     const requests = await Request.find(query)
       .populate('requester', 'name avatar verified')
       .populate('domain', 'name slug icon')
       .sort(sort)
-      .limit(limit * 1)
+      .limit(limit)
       .skip((page - 1) * limit);
 
     const total = await Request.countDocuments(query);
