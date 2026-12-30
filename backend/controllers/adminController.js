@@ -265,12 +265,16 @@ exports.getVerifications = async (req, res) => {
       ? { 'verification.status': { $in: VERIFICATION_STATUSES } }
       : { 'verification.status': status };
 
+    const pageNum = Math.min(Math.max(parseInt(req.query.page, 10) || 1, 1), 10000);
+    const limitNum = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 100);
+
     const [users, pending, approved, rejected] = await Promise.all([
       User.find(query)
         .select('name email avatar role createdAt verified verification.status verification.note verification.submittedAt verification.reviewedAt verification.reviewedBy +verification.documentPath')
         .populate('verification.reviewedBy', 'name')
         .sort({ 'verification.submittedAt': -1 })
-        .limit(50),
+        .skip((pageNum - 1) * limitNum)
+        .limit(limitNum),
       User.countDocuments({ 'verification.status': 'pending' }),
       User.countDocuments({ 'verification.status': 'approved' }),
       User.countDocuments({ 'verification.status': 'rejected' }),
@@ -307,9 +311,14 @@ exports.getVerifications = async (req, res) => {
       };
     }));
 
+    const counts = { pending, approved, rejected, all: pending + approved + rejected };
+    const totalForStatus = status === 'all' ? counts.all : counts[status];
+
     res.json({
       verifications,
-      counts: { pending, approved, rejected, all: pending + approved + rejected },
+      counts,
+      page: pageNum,
+      totalPages: Math.max(Math.ceil(totalForStatus / limitNum), 1),
     });
   } catch (error) {
     res.status(500).json({ message: error.message });

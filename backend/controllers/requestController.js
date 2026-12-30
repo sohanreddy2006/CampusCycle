@@ -17,6 +17,7 @@ const MAX_TAGS = 10;
 const MAX_TAG_LENGTH = 50;
 const MAX_CATEGORY_LENGTH = 100;
 const MAX_DURATION_LENGTH = 100;
+const MAX_MY_REQUESTS = 200;
 
 const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const queryString = (value) => (typeof value === 'string' ? value.trim() : '');
@@ -458,7 +459,8 @@ exports.getMyRequests = async (req, res) => {
     const requests = await Request.find({ requester: req.user._id })
       .populate('domain', 'name slug icon')
       .populate('matchedListing', 'title photos type price status')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .limit(MAX_MY_REQUESTS);
     res.json(requests);
   } catch (error) {
     res.status(500).json({ message: error.message });

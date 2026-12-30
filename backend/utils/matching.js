@@ -17,6 +17,9 @@ const STOP_WORDS = new Set([
   'this', 'urgent', 'urgently', 'used', 'want', 'wanted', 'with', 'your',
 ]);
 
+// Safety cap on candidates loaded into memory for scoring; newest first.
+const MAX_MATCH_CANDIDATES = 500;
+
 const idOf = (value) => (value && value._id ? value._id : value);
 
 const cleanText = (value) => String(value || '').trim().toLowerCase();
@@ -95,7 +98,7 @@ const findMatchingListings = async (request, { limit } = {}) => {
   const requesterId = idOf(request.requester);
   if (requesterId) query.owner = { $ne: requesterId };
 
-  const candidates = await Listing.find(query);
+  const candidates = await Listing.find(query).sort({ createdAt: -1 }).limit(MAX_MATCH_CANDIDATES);
   const matches = candidates
     .map((listing) => ({ listing, score: getMatchReasons(listing, request).length }))
     .filter((entry) => entry.score > 0)
@@ -128,7 +131,7 @@ const notifyMatchingRequesters = async (listing) => {
   };
   if (listingOwner) query.requester = { $ne: listingOwner };
 
-  const candidates = await Request.find(query);
+  const candidates = await Request.find(query).sort({ createdAt: -1 }).limit(MAX_MATCH_CANDIDATES);
   const link = `/listing/${listing._id}`;
   let notified = 0;
 

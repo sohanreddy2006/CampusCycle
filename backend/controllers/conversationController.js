@@ -24,7 +24,8 @@ exports.getConversations = async (req, res) => {
     const conversations = await Conversation.find({ participants: req.user._id })
       .populate('participants', 'name avatar')
       .populate('listing', 'title photos type price status')
-      .sort({ lastMessageAt: -1, updatedAt: -1 });
+      .sort({ lastMessageAt: -1, updatedAt: -1 })
+      .limit(100);
 
     const ids = conversations.map((c) => c._id);
     let unreadAgg = [];

@@ -11,7 +11,7 @@ const { notifyMatchingRequesters } = require('../utils/matching');
  * Returns the number of reservations that expired.
  * Safe to call often: it only touches reservations still marked active.
  */
-exports.releaseExpiredReservations = async () => {
+const expireStaleReservations = async () => {
   const now = new Date();
   const stale = await Reservation.find({ status: 'active', expiresAt: { $lte: now } });
 
@@ -55,6 +55,19 @@ exports.releaseExpiredReservations = async () => {
   }
 
   return stale.length;
+};
+
+// Overlapping sweeps (interval timer plus request-triggered calls) must not
+// process the same stale reservations twice and emit duplicate notifications.
+let activeExpirySweep = null;
+
+exports.releaseExpiredReservations = () => {
+  if (!activeExpirySweep) {
+    activeExpirySweep = expireStaleReservations().finally(() => {
+      activeExpirySweep = null;
+    });
+  }
+  return activeExpirySweep;
 };
 
 exports.createReservation = async (req, res) => {
@@ -128,7 +141,8 @@ exports.getMyReservations = async (req, res) => {
         path: 'listing',
         populate: { path: 'owner', select: 'name avatar' },
       })
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .limit(100);
 
     const result = await Promise.all(
       reservations.map(async (reservation) => {
@@ -163,7 +177,8 @@ exports.getReceivedReservations = async (req, res) => {
     const reservations = await Reservation.find({ listing: { $in: listingIds } })
       .populate('listing', 'title photos type price rentPrice status owner')
       .populate('user', 'name avatar')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .limit(100);
 
     const result = await Promise.all(
       reservations.map(async (reservation) => {
@@ -317,7 +332,9 @@ exports.getListingReservations = async (req, res) => {
     const reservations = await Reservation.find({
       listing: req.params.listingId,
       status: 'active',
-    }).populate('user', 'name avatar');
+    })
+      .populate('user', 'name avatar')
+      .limit(100);
 
     res.json(reservations);
   } catch (error) {

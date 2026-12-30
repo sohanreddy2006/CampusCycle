@@ -27,7 +27,8 @@ exports.getTagBySlug = async (req, res) => {
     })
       .populate('owner', 'name avatar verified')
       .populate('domain', 'name slug icon')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .limit(100);
 
     res.json({ tag, listings });
   } catch (error) {

@@ -10,6 +10,8 @@ const storage = require('../utils/storage');
 const MAX_LISTING_PHOTOS = 5;
 const MAX_PHOTO_URL_LENGTH = 2048;
 const MAX_SEARCH_LENGTH = 100;
+const MAX_MY_LISTINGS = 200;
+const MAX_DOMAIN_LISTINGS = 100;
 const SORT_OPTIONS = ['-createdAt', 'createdAt', 'price', '-price', 'views', '-views', 'title', '-title'];
 
 const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -456,7 +458,8 @@ exports.getMyListings = async (req, res) => {
   try {
     const listings = await Listing.find({ owner: req.user._id })
       .populate('domain', 'name slug icon')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .limit(MAX_MY_LISTINGS);
     res.json(listings);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -474,7 +477,8 @@ exports.getListingsByDomain = async (req, res) => {
     })
       .populate('owner', 'name avatar verified')
       .populate('domain', 'name slug icon')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .limit(MAX_DOMAIN_LISTINGS);
 
     res.json(listings);
   } catch (error) {

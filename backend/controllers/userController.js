@@ -180,7 +180,8 @@ exports.getUserListings = async (req, res) => {
     }
     const listings = await Listing.find({ owner: req.params.id, status: { $ne: 'removed' } })
       .populate('domain', 'name slug icon')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .limit(100);
     res.json(listings);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -191,7 +192,8 @@ exports.getMyListings = async (req, res) => {
   try {
     const listings = await Listing.find({ owner: req.user._id })
       .populate('domain', 'name slug icon')
-      .sort({ createdAt: -1 });
+      .sort({ createdAt: -1 })
+      .limit(200);
     res.json(listings);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -256,7 +258,9 @@ exports.getHistory = async (req, res) => {
     const listings = await Listing.find({
       owner: req.user._id,
       status: { $in: ['sold', 'rented', 'borrowed', 'donated'] },
-    }).sort({ updatedAt: -1 });
+    })
+      .sort({ updatedAt: -1 })
+      .limit(200);
 
     res.json(listings);
   } catch (error) {
