@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { ShieldCheck, Clock, XCircle, Upload, LoaderCircle, BadgeCheck } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../../utils/api'
+import ErrorState from '../common/ErrorState'
 import { useAuth } from '../../context/AuthContext'
 import { useSocket } from '../../context/SocketContext'
 import { formatDate } from '../../utils/helpers'
@@ -44,11 +45,15 @@ function VerificationCard() {
   const socket = useSocket()
   const [state, setState] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
   const [uploading, setUploading] = useState(false)
   const fileInputRef = useRef(null)
 
   useEffect(() => {
     let cancelled = false
+    setLoading(true)
+    setLoadError(false)
     ;(async () => {
       try {
         const res = await api.get('/users/me/verification')
@@ -59,7 +64,8 @@ function VerificationCard() {
         }
       } catch (error) {
         if (!cancelled) {
-          toast.error(error.response?.data?.message || 'Could not load verification status')
+          setState(null)
+          setLoadError(true)
         }
       } finally {
         if (!cancelled) setLoading(false)
@@ -68,7 +74,7 @@ function VerificationCard() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [reloadKey])
 
   useEffect(() => {
     if (!socket) return
@@ -160,6 +166,17 @@ function VerificationCard() {
           </span>
         )}
       </div>
+
+      {!loading && loadError && (
+        <div className="mt-4">
+          <ErrorState
+            compact
+            title="Could not load verification status"
+            message="Check your connection and try again."
+            onRetry={() => setReloadKey((key) => key + 1)}
+          />
+        </div>
+      )}
 
       {!loading && state && (
         <div className="mt-4 space-y-4">

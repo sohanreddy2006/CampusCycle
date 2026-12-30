@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import {
@@ -16,6 +16,7 @@ import {
 import { formatDistanceToNow } from 'date-fns'
 import api from '../utils/api'
 import ListingCard from '../components/listings/ListingCard'
+import ErrorState from '../components/common/ErrorState'
 import { getTypeColor } from '../utils/helpers'
 
 function getDomainVisual(name = '') {
@@ -86,34 +87,34 @@ function Home() {
   const [recentListings, setRecentListings] = useState([])
   const [recentRequests, setRecentRequests] = useState([])
   const [loadingFeed, setLoadingFeed] = useState(true)
+  const [feedError, setFeedError] = useState(false)
+
+  const loadFeed = useCallback(async () => {
+    setLoadingFeed(true)
+    setFeedError(false)
+    const [domRes, listRes, reqRes] = await Promise.allSettled([
+      api.get('/domains'),
+      api.get('/listings', { params: { limit: 4, sort: '-createdAt' } }),
+      api.get('/requests', { params: { limit: 2 } }),
+    ])
+    if (domRes.status === 'fulfilled' && Array.isArray(domRes.value.data)) {
+      setDomains(domRes.value.data)
+    }
+    if (listRes.status === 'fulfilled' && Array.isArray(listRes.value.data?.listings)) {
+      setRecentListings(listRes.value.data.listings.slice(0, 4))
+    }
+    if (reqRes.status === 'fulfilled' && Array.isArray(reqRes.value.data?.requests)) {
+      setRecentRequests(reqRes.value.data.requests.slice(0, 2))
+    }
+    if (listRes.status === 'rejected' || reqRes.status === 'rejected') {
+      setFeedError(true)
+    }
+    setLoadingFeed(false)
+  }, [])
 
   useEffect(() => {
-    let active = true
-    ;(async () => {
-      try {
-        const [domRes, listRes, reqRes] = await Promise.allSettled([
-          api.get('/domains'),
-          api.get('/listings', { params: { limit: 4, sort: '-createdAt' } }),
-          api.get('/requests', { params: { limit: 2 } }),
-        ])
-        if (!active) return
-        if (domRes.status === 'fulfilled' && Array.isArray(domRes.value.data)) {
-          setDomains(domRes.value.data)
-        }
-        if (listRes.status === 'fulfilled' && Array.isArray(listRes.value.data?.listings)) {
-          setRecentListings(listRes.value.data.listings.slice(0, 4))
-        }
-        if (reqRes.status === 'fulfilled' && Array.isArray(reqRes.value.data?.requests)) {
-          setRecentRequests(reqRes.value.data.requests.slice(0, 2))
-        }
-      } finally {
-        if (active) setLoadingFeed(false)
-      }
-    })()
-    return () => {
-      active = false
-    }
-  }, [])
+    loadFeed()
+  }, [loadFeed])
 
   const handleHeroSearch = (e) => {
     e.preventDefault()
@@ -299,6 +300,12 @@ function Home() {
               </div>
             ))}
           </div>
+        ) : feedError ? (
+          <ErrorState
+            title="Could not load the latest campus activity"
+            message="Check your connection and try again."
+            onRetry={loadFeed}
+          />
         ) : recentListings.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {recentListings.map((listing) => (

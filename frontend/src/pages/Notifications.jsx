@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Bell, CheckCheck, Trash2, MessageCircle, Tag, Clock, Package, LifeBuoy, Handshake, BadgeCheck } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../utils/api'
+import ErrorState from '../components/common/ErrorState'
 import { useSocket } from '../context/SocketContext'
 import { formatDateTime } from '../utils/helpers'
 
@@ -13,6 +14,7 @@ function emitNotificationsChanged(unread) {
 function Notifications() {
   const [notifications, setNotifications] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
   const [unreadCount, setUnreadCount] = useState(0)
 
   const socket = useSocket()
@@ -60,12 +62,15 @@ function Notifications() {
   }, [socket])
 
   const fetchNotifications = async () => {
+    setLoading(true)
+    setError(false)
     try {
       const res = await api.get('/notifications')
       setNotifications(res.data.notifications)
       setUnreadCount(res.data.unread)
     } catch (error) {
       console.error('Error fetching notifications:', error)
+      setError(true)
     } finally {
       setLoading(false)
     }
@@ -140,6 +145,19 @@ function Notifications() {
         {[1, 2, 3].map((i) => (
           <div key={i} className="neo-card h-20 animate-pulse" />
         ))}
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="max-w-3xl mx-auto py-8 px-4 space-y-6">
+        <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 dark:text-stone-100">Notifications</h1>
+        <ErrorState
+          title="Could not load notifications"
+          message="Check your connection and try again."
+          onRetry={fetchNotifications}
+        />
       </div>
     )
   }

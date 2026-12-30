@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Search, Plus } from 'lucide-react'
 import RequestCard from '../components/requests/RequestCard'
+import ErrorState from '../components/common/ErrorState'
 import api from '../utils/api'
 import { REQUEST_TYPES } from '../utils/constants'
 import { useAuth } from '../context/AuthContext'
@@ -11,6 +12,7 @@ function Requests() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [requests, setRequests] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
   const [pagination, setPagination] = useState({ totalPages: 1, currentPage: 1, total: 0 })
 
   const [filters, setFilters] = useState({
@@ -28,6 +30,7 @@ function Requests() {
 
   const fetchRequests = async () => {
     setLoading(true)
+    setError(false)
     try {
       const params = Object.fromEntries(searchParams)
       const res = await api.get('/requests', { params })
@@ -39,6 +42,7 @@ function Requests() {
       })
     } catch (error) {
       console.error('Error fetching requests:', error)
+      setError(true)
     } finally {
       setLoading(false)
     }
@@ -147,6 +151,12 @@ function Requests() {
             </div>
           ))}
         </div>
+      ) : error ? (
+        <ErrorState
+          title="Could not load requests"
+          message="Check your connection and try again."
+          onRetry={fetchRequests}
+        />
       ) : requests.length > 0 ? (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">

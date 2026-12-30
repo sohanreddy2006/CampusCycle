@@ -15,6 +15,7 @@ import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
 import { useSocket } from '../context/SocketContext'
 import api from '../utils/api'
+import ErrorState from '../components/common/ErrorState'
 import {
   TICKET_CATEGORIES,
   TICKET_STATUSES,
@@ -47,10 +48,14 @@ function Support() {
   const [tickets, setTickets] = useState([])
   const [counts, setCounts] = useState({})
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
 
   const fetchTickets = useCallback(
     async (showSpinner = true) => {
-      if (showSpinner) setLoading(true)
+      if (showSpinner) {
+        setLoading(true)
+        setLoadError(false)
+      }
       try {
         const res = await api.get('/tickets', { params: { status: statusFilter, limit: 50 } })
         setTickets(res.data.tickets || [])
@@ -58,7 +63,7 @@ function Support() {
       } catch (error) {
         if (showSpinner) {
           setTickets([])
-          toast.error(error.response?.data?.message || 'Could not load your tickets')
+          setLoadError(true)
         }
       } finally {
         if (showSpinner) setLoading(false)
@@ -370,6 +375,12 @@ function Support() {
           <LoaderCircle className="h-8 w-8 text-primary-600 animate-spin mx-auto" />
           <p className="text-stone-500 mt-4 dark:text-stone-400">Loading your tickets...</p>
         </div>
+      ) : loadError ? (
+        <ErrorState
+          title="Could not load your tickets"
+          message="Check your connection and try again."
+          onRetry={() => fetchTickets()}
+        />
       ) : tickets.length === 0 ? (
         <div className="neo-card text-center py-14 px-6 space-y-2">
           <LifeBuoy className="h-12 w-12 text-stone-300 mx-auto dark:text-stone-600" />

@@ -7,6 +7,7 @@ import toast from 'react-hot-toast'
 import { MessageCircle, Send, ArrowLeft, LoaderCircle, Package, Flag } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import ReportModal from '../components/modals/ReportModal'
+import ErrorState from '../components/common/ErrorState'
 
 const byRecent = (a, b) =>
   new Date(b.lastMessageAt || b.updatedAt || 0) - new Date(a.lastMessageAt || a.updatedAt || 0)
@@ -262,9 +263,15 @@ function Messages() {
               ))}
             </div>
           ) : listError ? (
-            <div className="p-6 text-center">
-              <p className="text-sm text-red-600 dark:text-red-400">{listError}</p>
-            </div>
+            <ErrorState
+              compact
+              title={listError}
+              message="Check your connection and try again."
+              onRetry={() => {
+                setListLoading(true)
+                loadConversations()
+              }}
+            />
           ) : conversations.length === 0 ? (
             <div className="p-10 text-center">
               <MessageCircle className="h-10 w-10 text-stone-300 mx-auto mb-3 dark:text-stone-600" />
@@ -387,7 +394,12 @@ function Messages() {
                     ))}
                   </div>
                 ) : msgsError ? (
-                  <p className="text-sm text-red-600 text-center dark:text-red-400">{msgsError}</p>
+                  <ErrorState
+                    compact
+                    title={msgsError}
+                    message="Check your connection and try again."
+                    onRetry={() => loadMessages(activeId)}
+                  />
                 ) : messages.length === 0 ? (
                   <p className="text-sm text-stone-400 text-center py-8 dark:text-stone-500">
                     No messages yet — say hello!

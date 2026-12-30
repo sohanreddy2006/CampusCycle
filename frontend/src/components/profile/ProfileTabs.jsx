@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Heart, Tag, Clock, Package, Trash2, Star, ClipboardList, ArrowRight } from 'lucide-react'
 import api from '../../utils/api'
+import ErrorState from '../common/ErrorState'
 import { formatDate, formatRupees, getStatusColor, getTypeColor } from '../../utils/helpers'
 import { Link, useSearchParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
@@ -16,6 +17,7 @@ function ProfileTabs({ userId }) {
   const [history, setHistory] = useState([])
   const [ratings, setRatings] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
 
   const tabs = [
     { id: 'listings', label: 'My Listings', icon: Package },
@@ -44,6 +46,7 @@ function ProfileTabs({ userId }) {
 
   const fetchData = async () => {
     setLoading(true)
+    setError(false)
     try {
       switch (activeTab) {
         case 'listings': {
@@ -80,6 +83,7 @@ function ProfileTabs({ userId }) {
       }
     } catch (error) {
       console.error('Error fetching data:', error)
+      setError(true)
     } finally {
       setLoading(false)
     }
@@ -323,6 +327,16 @@ function ProfileTabs({ userId }) {
           <div className="animate-spin h-8 w-8 border-4 border-primary-600 border-t-transparent rounded-full mx-auto" />
           <p className="text-stone-500 mt-4 dark:text-stone-400">Loading...</p>
         </div>
+      )
+    }
+
+    if (error) {
+      return (
+        <ErrorState
+          title="Could not load your profile data"
+          message="Check your connection and try again."
+          onRetry={fetchData}
+        />
       )
     }
 

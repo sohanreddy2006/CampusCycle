@@ -5,6 +5,7 @@ import api from '../utils/api'
 import { formatDate, formatRupees, getStatusColor } from '../utils/helpers'
 import RatingModal from '../components/ratings/RatingModal'
 import ConfirmModal from '../components/modals/ConfirmModal'
+import ErrorState from '../components/common/ErrorState'
 import toast from 'react-hot-toast'
 import {
   Package,
@@ -154,7 +155,7 @@ function Transactions() {
           <p className="text-stone-500 mt-4 dark:text-stone-400">Loading transactions...</p>
         </div>
       ) : error ? (
-        <div className="neo-card p-6 text-center text-red-600 dark:text-red-400">{error}</div>
+        <ErrorState title="Could not load your transactions" message={error} onRetry={fetchReservations} />
       ) : reservations.length === 0 ? (
         <div className="neo-card text-center py-14 px-6">
           <ArrowLeftRight className="h-12 w-12 text-stone-300 mx-auto mb-3 dark:text-stone-600" />

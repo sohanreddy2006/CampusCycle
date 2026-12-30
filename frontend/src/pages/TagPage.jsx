@@ -3,24 +3,33 @@ import { useParams, Link } from 'react-router-dom'
 import { Tag, ArrowLeft } from 'lucide-react'
 import api from '../utils/api'
 import ListingCard from '../components/listings/ListingCard'
+import ErrorState from '../components/common/ErrorState'
 
 function TagPage() {
   const { slug } = useParams()
   const [tag, setTag] = useState(null)
   const [listings, setListings] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
 
   useEffect(() => {
     fetchTag()
   }, [slug])
 
   const fetchTag = async () => {
+    setLoading(true)
+    setError(false)
     try {
       const res = await api.get(`/tags/${slug}`)
       setTag(res.data.tag)
       setListings(res.data.listings)
-    } catch (error) {
-      console.error('Error fetching tag:', error)
+    } catch (err) {
+      console.error('Error fetching tag:', err)
+      if (err.response?.status === 404) {
+        setTag(null)
+      } else {
+        setError(true)
+      }
     } finally {
       setLoading(false)
     }
@@ -35,6 +44,18 @@ function TagPage() {
             <div key={i} className="neo-card h-64 animate-pulse" />
           ))}
         </div>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="max-w-7xl mx-auto py-12 px-4">
+        <ErrorState
+          title="Could not load this tag"
+          message="Check your connection and try again."
+          onRetry={fetchTag}
+        />
       </div>
     )
   }

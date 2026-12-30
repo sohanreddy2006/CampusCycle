@@ -4,6 +4,7 @@ import { Search, SlidersHorizontal, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ListingCard from '../components/listings/ListingCard'
 import ConfirmModal from '../components/modals/ConfirmModal'
+import ErrorState from '../components/common/ErrorState'
 import api from '../utils/api'
 import { LISTING_TYPES, CONDITIONS } from '../utils/constants'
 
@@ -17,6 +18,7 @@ function BrowseListings() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [listings, setListings] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
   const [pagination, setPagination] = useState({ totalPages: 1, currentPage: 1, total: 0 })
   const [showMobileFilters, setShowMobileFilters] = useState(false)
   const [domains, setDomains] = useState([])
@@ -50,6 +52,7 @@ function BrowseListings() {
 
   const fetchListings = async () => {
     setLoading(true)
+    setError(false)
     try {
       const params = Object.fromEntries(searchParams)
       const res = await api.get('/listings', { params })
@@ -61,6 +64,7 @@ function BrowseListings() {
       })
     } catch (error) {
       console.error('Error fetching listings:', error)
+      setError(true)
     } finally {
       setLoading(false)
     }
@@ -358,6 +362,12 @@ function BrowseListings() {
                 </div>
               ))}
             </div>
+          ) : error ? (
+            <ErrorState
+              title="Could not load listings"
+              message="Check your connection and try again."
+              onRetry={fetchListings}
+            />
           ) : listings.length > 0 ? (
             <>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
