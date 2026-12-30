@@ -103,6 +103,9 @@ const userSchema = new mongoose.Schema({
   timestamps: true,
 });
 
+// Admin verification queue: filter by status, newest submissions first.
+userSchema.index({ 'verification.status': 1, 'verification.submittedAt': -1 });
+
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
   const salt = await bcrypt.genSalt(10);

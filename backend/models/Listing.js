@@ -91,5 +91,8 @@ listingSchema.index({ title: 'text', description: 'text' });
 listingSchema.index({ tags: 1 });
 listingSchema.index({ domain: 1, category: 1 });
 listingSchema.index({ status: 1, createdAt: -1 });
+listingSchema.index({ owner: 1, createdAt: -1 });
+// Matching candidates: available listings in a domain of a compatible type.
+listingSchema.index({ status: 1, domain: 1, type: 1 });
 
 module.exports = mongoose.model('Listing', listingSchema);

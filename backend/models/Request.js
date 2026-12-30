@@ -52,4 +52,9 @@ const requestSchema = new mongoose.Schema({
   timestamps: true,
 });
 
+requestSchema.index({ status: 1, createdAt: -1 });
+requestSchema.index({ requester: 1, createdAt: -1 });
+// Matching candidates: active requests in a domain of a compatible type.
+requestSchema.index({ status: 1, domain: 1, type: 1 });
+
 module.exports = mongoose.model('Request', requestSchema);

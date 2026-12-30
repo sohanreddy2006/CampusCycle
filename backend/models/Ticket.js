@@ -43,5 +43,6 @@ const ticketSchema = new mongoose.Schema({
 ticketSchema.index({ user: 1, updatedAt: -1 });
 ticketSchema.index({ status: 1, updatedAt: -1 });
 ticketSchema.index({ assignedTo: 1, status: 1 });
+ticketSchema.index({ category: 1, updatedAt: -1 });
 
 module.exports = mongoose.model('Ticket', ticketSchema);

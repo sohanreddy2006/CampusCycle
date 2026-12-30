@@ -35,4 +35,8 @@ const ratingSchema = new mongoose.Schema({
   timestamps: true,
 });
 
+// One rating per person per listing (also enforced in ratingController).
+ratingSchema.index({ from: 1, to: 1, listing: 1 }, { unique: true });
+ratingSchema.index({ to: 1, createdAt: -1 });
+
 module.exports = mongoose.model('Rating', ratingSchema);

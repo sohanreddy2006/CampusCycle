@@ -30,6 +30,11 @@ const notificationSchema = new mongoose.Schema({
   timestamps: true,
 });
 
+notificationSchema.index({ user: 1, createdAt: -1 });
+notificationSchema.index({ user: 1, read: 1 });
+// Non-unique: match/tag alerts are deduplicated in code and legacy rows may repeat.
+notificationSchema.index({ user: 1, type: 1, link: 1 });
+
 // Push every newly created notification to its owner in real time
 notificationSchema.pre('save', function () {
   this.$locals.wasNew = this.isNew;
