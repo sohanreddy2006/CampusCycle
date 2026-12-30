@@ -7,7 +7,7 @@ let io = null;
 
 const initSocket = (httpServer) => {
   io = new Server(httpServer, {
-    cors: { origin: true, credentials: true },
+    cors: { origin: config.CORS_ORIGINS, credentials: true },
   });
 
   io.use(async (socket, next) => {
