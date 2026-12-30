@@ -1,3 +1,5 @@
+const config = require('../config/config');
+
 const errorHandler = (err, req, res, next) => {
   if (res.headersSent) {
     return next(err);
@@ -32,13 +34,13 @@ const errorHandler = (err, req, res, next) => {
   const isServerError = statusCode >= 500;
   if (isServerError) {
     console.error(`${req.method} ${req.originalUrl} failed:`, err);
-    if (process.env.NODE_ENV === 'production') {
+    if (config.NODE_ENV === 'production') {
       message = 'Internal server error';
     }
   }
 
   const body = { message };
-  if (process.env.NODE_ENV !== 'production' && err.stack) {
+  if (config.NODE_ENV !== 'production' && err.stack) {
     body.stack = err.stack;
   }
   res.status(statusCode).json(body);

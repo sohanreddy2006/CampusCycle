@@ -2,9 +2,11 @@ const express = require('express');
 const http = require('http');
 const cors = require('cors');
 const connectDB = require('./config/db');
+const { disconnectDB } = require('./config/db');
 const config = require('./config/config');
 const errorHandler = require('./middleware/errorHandler');
 const { securityHeaders, sanitizeRequest, notFound } = require('./middleware/security');
+const { createShutdownHandler } = require('./utils/shutdown');
 const { initSocket } = require('./socket');
 
 const authRoutes = require('./routes/auth');
@@ -37,8 +39,6 @@ if (/^\d+$/.test(config.TRUST_PROXY)) {
   app.set('trust proxy', Number(config.TRUST_PROXY));
 }
 
-connectDB();
-
 app.use(securityHeaders);
 app.use(cors({ origin: config.CORS_ORIGINS }));
 app.use(express.json({ limit: '100kb' }));
@@ -67,12 +67,15 @@ app.use(notFound);
 app.use(errorHandler);
 
 const server = http.createServer(app);
-initSocket(server);
+const io = initSocket(server);
 
-const PORT = config.PORT;
-server.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+server.on('error', (error) => {
+  console.error(`Server error: ${error.message}`);
+  process.exit(1);
 });
+
+let initialSweep = null;
+let sweepInterval = null;
 
 // Sweep stale reservations every 5 minutes (plus on reservation reads).
 const sweepExpiredReservations = () => {
@@ -80,5 +83,31 @@ const sweepExpiredReservations = () => {
     console.error('Reservation expiry sweep failed:', error.message);
   });
 };
-setTimeout(sweepExpiredReservations, 15000);
-setInterval(sweepExpiredReservations, 5 * 60 * 1000);
+
+const startReservationSweeps = () => {
+  initialSweep = setTimeout(sweepExpiredReservations, 15000);
+  sweepInterval = setInterval(sweepExpiredReservations, 5 * 60 * 1000);
+};
+
+const clearReservationSweeps = () => {
+  if (initialSweep) clearTimeout(initialSweep);
+  if (sweepInterval) clearInterval(sweepInterval);
+};
+
+const shutdown = createShutdownHandler({
+  server,
+  io,
+  disconnectDb: disconnectDB,
+  clearTimers: clearReservationSweeps,
+});
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+const PORT = config.PORT;
+connectDB().then(() => {
+  server.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+    startReservationSweeps();
+  });
+});
