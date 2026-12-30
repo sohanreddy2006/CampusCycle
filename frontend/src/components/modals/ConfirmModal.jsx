@@ -1,4 +1,5 @@
 import { X, TriangleAlert } from 'lucide-react'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
 
 function ConfirmModal({
   isOpen,
@@ -11,6 +12,8 @@ function ConfirmModal({
   onConfirm,
   onCancel,
 }) {
+  useEscapeKey(onCancel, isOpen && !loading)
+
   if (!isOpen) return null
 
   const confirmStyles =
@@ -23,6 +26,7 @@ function ConfirmModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
+      aria-labelledby="confirm-modal-title"
     >
       <div className="neo-card w-full max-w-md p-6 space-y-4">
         <div className="flex items-start justify-between gap-3">
@@ -34,14 +38,15 @@ function ConfirmModal({
                   : 'bg-primary-100 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300'
               }`}
             >
-              <TriangleAlert className="h-5 w-5" />
+              <TriangleAlert className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h3 className="text-lg font-bold text-stone-900 dark:text-stone-100">{title}</h3>
+            <h3 id="confirm-modal-title" className="text-lg font-bold text-stone-900 dark:text-stone-100">{title}</h3>
           </div>
           <button
             type="button"
             onClick={onCancel}
-            className="p-1.5 rounded-lg text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800"
+            disabled={loading}
+            className="p-1.5 rounded-lg text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800 disabled:opacity-50"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />
@@ -55,6 +60,7 @@ function ConfirmModal({
             type="button"
             onClick={onCancel}
             disabled={loading}
+            autoFocus
             className="neo-btn-secondary px-4 py-2 text-sm"
           >
             {cancelLabel}

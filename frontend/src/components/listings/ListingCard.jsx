@@ -59,10 +59,7 @@ function ListingCard({ listing, onReserve }) {
   }
 
   return (
-    <Link
-      to={`/listing/${listing._id}`}
-      className="neo-card-interactive overflow-hidden group flex flex-col"
-    >
+    <article className="neo-card-interactive overflow-hidden group flex flex-col relative">
       {/* Image area with hover-to-expand description */}
       <div className="relative h-44 bg-gradient-to-br from-teal-50/80 via-stone-50 to-amber-50/70 border-b-2 border-stone-900 overflow-hidden group/img dark:from-stone-800 dark:via-stone-800 dark:to-stone-900 dark:border-stone-700">
         {listing.photos?.[0] ? (
@@ -100,7 +97,7 @@ function ListingCard({ listing, onReserve }) {
 
         {/* Description reveal on image hover */}
         {listing.description && (
-          <div className="absolute inset-x-0 bottom-0 z-20 bg-stone-950/85 backdrop-blur-sm text-stone-100 p-3.5 translate-y-full opacity-0 group-hover/img:translate-y-0 group-hover/img:opacity-100 transition-all duration-200">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-stone-950/85 backdrop-blur-sm text-stone-100 p-3.5 translate-y-full opacity-0 group-hover/img:translate-y-0 group-hover/img:opacity-100 transition-all duration-200">
             <p className="text-xs leading-relaxed line-clamp-4">{listing.description}</p>
           </div>
         )}
@@ -109,7 +106,12 @@ function ListingCard({ listing, onReserve }) {
       {/* Compact Card Body (no resting description) */}
       <div className="p-4 flex-1 flex flex-col gap-2.5">
         <h3 className="font-display font-bold text-base text-stone-900 truncate group-hover:text-primary-600 transition-colors dark:text-stone-100 dark:group-hover:text-primary-400">
-          {listing.title}
+          <Link
+            to={`/listing/${listing._id}`}
+            className="after:absolute after:inset-0 after:content-['']"
+          >
+            {listing.title}
+          </Link>
         </h3>
 
         <div className="flex items-center justify-between gap-2">
@@ -145,7 +147,7 @@ function ListingCard({ listing, onReserve }) {
                     key={i}
                     type="button"
                     onClick={(e) => handleTagClick(e, tag)}
-                    className="text-xs font-semibold text-primary-800 bg-primary-100 border border-primary-300 px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0 hover:bg-primary-200 dark:bg-primary-500/20 dark:text-primary-300 dark:border-primary-500/40 dark:hover:bg-primary-500/30"
+                    className="relative z-10 text-xs font-semibold text-primary-800 bg-primary-100 border border-primary-300 px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0 hover:bg-primary-200 dark:bg-primary-500/20 dark:text-primary-300 dark:border-primary-500/40 dark:hover:bg-primary-500/30"
                   >
                     #{tag}
                   </button>
@@ -186,18 +188,18 @@ function ListingCard({ listing, onReserve }) {
             <button
               type="button"
               onClick={handleReserveClick}
-              className="neo-btn-primary px-3 py-1 text-xs flex-shrink-0"
+              className="relative z-10 neo-btn-primary px-3 py-1 text-xs flex-shrink-0"
             >
               Reserve
             </button>
           ) : (
-            <span className="neo-btn-secondary px-3 py-1 text-xs flex-shrink-0">
+            <span className="neo-btn-secondary px-3 py-1 text-xs flex-shrink-0 pointer-events-none">
               View
             </span>
           )}
         </div>
       </div>
-    </Link>
+    </article>
   )
 }
 

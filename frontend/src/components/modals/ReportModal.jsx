@@ -3,11 +3,16 @@ import { Flag, X, LoaderCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../../utils/api'
 import { REPORT_REASONS } from '../../utils/constants'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
 
 function ReportModal({ type, targetId, targetLabel, onClose }) {
   const [reason, setReason] = useState('')
   const [explanation, setExplanation] = useState('')
   const [loading, setLoading] = useState(false)
+
+  useEscapeKey(() => {
+    if (!loading) onClose()
+  })
 
   const submit = async (e) => {
     e.preventDefault()
@@ -35,12 +40,17 @@ function ReportModal({ type, targetId, targetLabel, onClose }) {
   const typeLabel = type === 'listing' ? 'listing' : type === 'message' ? 'message' : 'user'
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="report-modal-title"
+    >
       <form onSubmit={submit} className="neo-card w-full max-w-md p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-stone-900 flex items-center gap-2 dark:text-stone-100">
-              <Flag className="h-5 w-5 text-red-600 dark:text-red-400" />
+            <h2 id="report-modal-title" className="text-lg font-bold text-stone-900 flex items-center gap-2 dark:text-stone-100">
+              <Flag className="h-5 w-5 text-red-600 dark:text-red-400" aria-hidden="true" />
               Report {typeLabel}
             </h2>
             {targetLabel && (
@@ -50,7 +60,8 @@ function ReportModal({ type, targetId, targetLabel, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg border-2 border-stone-900 hover:bg-stone-100 dark:border-stone-600 dark:hover:bg-stone-800"
+            disabled={loading}
+            className="p-1.5 rounded-lg border-2 border-stone-900 hover:bg-stone-100 dark:border-stone-600 dark:hover:bg-stone-800 disabled:opacity-50"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -58,14 +69,16 @@ function ReportModal({ type, targetId, targetLabel, onClose }) {
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">
+          <label htmlFor="report-reason" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">
             Reason *
           </label>
           <select
+            id="report-reason"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             className="neo-input w-full px-4 py-2.5 text-sm"
             required
+            autoFocus
           >
             <option value="">Select a reason</option>
             {REPORT_REASONS.map((r) => (
@@ -77,10 +90,11 @@ function ReportModal({ type, targetId, targetLabel, onClose }) {
         </div>
 
         <div>
-          <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">
+          <label htmlFor="report-explanation" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">
             What happened? (optional)
           </label>
           <textarea
+            id="report-explanation"
             value={explanation}
             onChange={(e) => setExplanation(e.target.value)}
             rows={3}
@@ -91,7 +105,7 @@ function ReportModal({ type, targetId, targetLabel, onClose }) {
         </div>
 
         <div className="flex gap-3">
-          <button type="button" onClick={onClose} className="neo-btn-secondary flex-1 py-2.5 text-sm">
+          <button type="button" onClick={onClose} disabled={loading} className="neo-btn-secondary flex-1 py-2.5 text-sm">
             Cancel
           </button>
           <button type="submit" disabled={loading} className="neo-btn-primary flex-1 py-2.5 text-sm disabled:opacity-50">

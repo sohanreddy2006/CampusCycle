@@ -145,17 +145,9 @@ function Login() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-sm">
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-stone-400 rounded dark:border-stone-600 dark:bg-stone-800"
-                  />
-                  <span className="text-stone-600 dark:text-stone-300">Remember me</span>
-                </label>
-
-                <Link to="/forgot-password" className="font-semibold text-primary-600 hover:underline dark:text-primary-400">
-                  Forgot password?
+              <div className="flex items-center justify-end text-sm">
+                <Link to="/support" className="font-semibold text-primary-600 hover:underline dark:text-primary-400">
+                  Need help signing in?
                 </Link>
               </div>
 

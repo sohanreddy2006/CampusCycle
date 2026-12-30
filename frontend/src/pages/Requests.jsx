@@ -98,6 +98,7 @@ function Requests() {
               type="text"
               value={filters.search}
               onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
+              aria-label="Search requests"
               placeholder="Search requests..."
               className="neo-input w-full pl-11 pr-4 py-2 text-sm"
             />
@@ -109,7 +110,9 @@ function Requests() {
 
         <div className="flex flex-wrap gap-2">
           <button
+            type="button"
             onClick={() => handleTypeFilter('')}
+            aria-pressed={!searchParams.get('type')}
             className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border-2 shadow-neo-sm dark:shadow-neo-dark-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all ${
               !searchParams.get('type')
                 ? 'bg-primary-600 text-white border-stone-900 dark:bg-primary-500 dark:text-stone-950 dark:border-stone-950'
@@ -121,7 +124,9 @@ function Requests() {
           {REQUEST_TYPES.map((type) => (
             <button
               key={type.value}
+              type="button"
               onClick={() => handleTypeFilter(type.value)}
+              aria-pressed={searchParams.get('type') === type.value}
               className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border-2 shadow-neo-sm dark:shadow-neo-dark-sm active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all ${
                 searchParams.get('type') === type.value
                   ? 'bg-primary-600 text-white border-stone-900 dark:bg-primary-500 dark:text-stone-950 dark:border-stone-950'

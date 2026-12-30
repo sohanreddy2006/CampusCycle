@@ -255,8 +255,9 @@ function CreateListing() {
           <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">Basic Information</h2>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Title *</label>
+            <label htmlFor="listing-title" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Title *</label>
             <input
+              id="listing-title"
               type="text"
               name="title"
               value={formData.title}
@@ -268,8 +269,9 @@ function CreateListing() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Description *</label>
+            <label htmlFor="listing-description" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Description *</label>
             <textarea
+              id="listing-description"
               name="description"
               value={formData.description}
               onChange={handleChange}
@@ -330,6 +332,7 @@ function CreateListing() {
                 key={type.value}
                 type="button"
                 onClick={() => setFormData((prev) => ({ ...prev, type: type.value }))}
+                aria-pressed={formData.type === type.value}
                 className={`py-2.5 px-4 border-2 rounded-lg font-semibold text-sm transition-all ${
                   formData.type === type.value
                     ? 'bg-primary-600 text-white border-stone-900 shadow-neo-sm dark:bg-primary-500 dark:text-stone-950 dark:border-stone-950'
@@ -344,10 +347,11 @@ function CreateListing() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
             {(formData.type === 'sell' || formData.type === 'rent') && (
               <div>
-                <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Price (₹) *</label>
+                <label htmlFor="listing-price" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Price (₹) *</label>
                 <div className="relative">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-stone-500 dark:text-stone-400">₹</span>
                   <input
+                    id="listing-price"
                     type="number"
                     name="price"
                     value={formData.price}
@@ -365,10 +369,11 @@ function CreateListing() {
             {formData.type === 'rent' && (
               <>
                 <div>
-                  <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Rent Price / Day (₹)</label>
+                  <label htmlFor="listing-rent-price" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Rent Price / Day (₹)</label>
                   <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-stone-500 dark:text-stone-400">₹</span>
                     <input
+                      id="listing-rent-price"
                       type="number"
                       name="rentPrice"
                       value={formData.rentPrice}
@@ -380,8 +385,9 @@ function CreateListing() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Duration</label>
+                  <label htmlFor="listing-rent-duration" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Duration</label>
                   <input
+                    id="listing-rent-duration"
                     type="text"
                     name="rentDuration"
                     value={formData.rentDuration}
@@ -394,8 +400,9 @@ function CreateListing() {
             )}
 
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Condition *</label>
+              <label htmlFor="listing-condition" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Condition *</label>
               <select
+                id="listing-condition"
                 name="condition"
                 value={formData.condition}
                 onChange={handleChange}
@@ -409,10 +416,11 @@ function CreateListing() {
 
             {formData.type === 'rent' && (
               <div>
-                <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Refundable Deposit (₹)</label>
+                <label htmlFor="listing-deposit" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Refundable Deposit (₹)</label>
                 <div className="relative">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-stone-500 dark:text-stone-400">₹</span>
                   <input
+                    id="listing-deposit"
                     type="number"
                     name="deposit"
                     value={formData.deposit}
@@ -433,8 +441,10 @@ function CreateListing() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Domain *</label>
+              <label htmlFor="listing-domain" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Domain *</label>
               <DomainSelect
+                id="listing-domain"
+                ariaLabel="Domain"
                 domains={domains}
                 value={formData.domain}
                 onChange={(val) => handleChange({ target: { name: 'domain', value: val } })}
@@ -443,8 +453,9 @@ function CreateListing() {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Category</label>
+              <label htmlFor="listing-category" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Category</label>
               <select
+                id="listing-category"
                 name="category"
                 value={formData.category}
                 onChange={handleChange}
@@ -459,8 +470,9 @@ function CreateListing() {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Subcategory</label>
+              <label htmlFor="listing-subcategory" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Subcategory</label>
               <select
+                id="listing-subcategory"
                 name="subcategory"
                 value={formData.subcategory}
                 onChange={handleChange}
@@ -483,7 +495,7 @@ function CreateListing() {
           <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">Tags &amp; Pickup Location</h2>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Tags</label>
+            <label htmlFor="listing-tags" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Tags</label>
             {formData.tags.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-2">
                 {formData.tags.map((tag) => (
@@ -492,14 +504,15 @@ function CreateListing() {
                     className="flex items-center gap-1 bg-primary-100 text-primary-900 border border-primary-300 px-3 py-1 rounded-full text-xs font-semibold dark:bg-primary-500/20 dark:text-primary-300"
                   >
                     #{tag}
-                    <button type="button" onClick={() => removeTag(tag)} className="hover:opacity-75">
-                      <X className="h-3 w-3" />
+                    <button type="button" onClick={() => removeTag(tag)} className="hover:opacity-75" aria-label={`Remove tag ${tag}`}>
+                      <X className="h-3 w-3" aria-hidden="true" />
                     </button>
                   </span>
                 ))}
               </div>
             )}
             <input
+              id="listing-tags"
               type="text"
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}
@@ -512,11 +525,11 @@ function CreateListing() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">
-              <MapPin className="h-4 w-4 inline mr-1" />
+            <label htmlFor="listing-location" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">
+              <MapPin className="h-4 w-4 inline mr-1" aria-hidden="true" />
               Pickup Location
             </label>
-            <select name="location" value={formData.location} onChange={handleChange} className="neo-input w-full px-4 py-2 text-sm">
+            <select id="listing-location" name="location" value={formData.location} onChange={handleChange} className="neo-input w-full px-4 py-2 text-sm">
               <option value="">Select pickup location</option>
               {CAMPUS_LOCATIONS.map((loc) => (
                 <option key={loc} value={loc}>{loc}</option>

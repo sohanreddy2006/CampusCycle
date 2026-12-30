@@ -221,11 +221,12 @@ function BrowseListings() {
         <div className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
           Availability
         </div>
-        <label className="flex items-center gap-2.5 cursor-pointer select-none">
+        <div className="flex items-center gap-2.5 select-none">
           <button
             type="button"
             role="switch"
             aria-checked={availableOnly}
+            aria-label="Available now only"
             onClick={() => updateParam('status', availableOnly ? 'all' : '')}
             className={`relative inline-flex h-5 w-9 items-center rounded-full border-2 border-stone-900 transition-colors dark:border-stone-500 ${
               availableOnly ? 'bg-primary-600' : 'bg-stone-300 dark:bg-stone-700'
@@ -238,7 +239,7 @@ function BrowseListings() {
             />
           </button>
           <span className="text-sm font-medium text-stone-700 dark:text-stone-300">Available Now</span>
-        </label>
+        </div>
       </div>
     </div>
   )
@@ -264,6 +265,7 @@ function BrowseListings() {
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
+            aria-label="Search listings"
             placeholder="Search listings, courses, tags, or #ece..."
             className="neo-input w-full pl-10 pr-4 py-2.5 text-sm"
           />
@@ -273,6 +275,7 @@ function BrowseListings() {
           <select
             value={searchParams.get('sort') || '-createdAt'}
             onChange={(e) => updateParam('sort', e.target.value)}
+            aria-label="Sort listings"
             className="neo-input px-3.5 py-2.5 text-sm font-medium flex-1 sm:w-44"
           >
             <option value="-createdAt">Newest first</option>

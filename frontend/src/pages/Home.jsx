@@ -188,6 +188,7 @@ function Home() {
                   type="text"
                   value={heroSearch}
                   onChange={(e) => setHeroSearch(e.target.value)}
+                  aria-label="Search campus listings"
                   placeholder="Try 'Arduino', 'Calculator', or 'Hero Cycle'..."
                   className="neo-input w-full pl-11 pr-4 py-3 text-sm sm:text-base"
                 />

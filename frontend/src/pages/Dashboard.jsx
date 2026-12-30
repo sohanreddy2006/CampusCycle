@@ -658,10 +658,11 @@ function Dashboard() {
                       <form onSubmit={handleResolveSubmit} className="p-3 rounded-xl bg-stone-100 border-2 border-stone-900 space-y-3 dark:bg-stone-800 dark:border-stone-600">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-xs font-bold text-stone-600 mb-1 dark:text-stone-300">
+                            <label htmlFor="resolve-action" className="block text-xs font-bold text-stone-600 mb-1 dark:text-stone-300">
                               Action
                             </label>
                             <select
+                              id="resolve-action"
                               value={resolveState.action}
                               onChange={(e) =>
                                 setResolveState((prev) => ({ ...prev, action: e.target.value }))
@@ -679,10 +680,11 @@ function Dashboard() {
                           </div>
                           {resolveState.action === 'temp_suspend' && (
                             <div>
-                              <label className="block text-xs font-bold text-stone-600 mb-1 dark:text-stone-300">
+                              <label htmlFor="resolve-days" className="block text-xs font-bold text-stone-600 mb-1 dark:text-stone-300">
                                 Days
                               </label>
                               <input
+                                id="resolve-days"
                                 type="number"
                                 min="1"
                                 max="365"
@@ -696,10 +698,11 @@ function Dashboard() {
                           )}
                         </div>
                         <div>
-                          <label className="block text-xs font-bold text-stone-600 mb-1 dark:text-stone-300">
+                          <label htmlFor="resolve-decision" className="block text-xs font-bold text-stone-600 mb-1 dark:text-stone-300">
                             Decision note (optional)
                           </label>
                           <input
+                            id="resolve-decision"
                             type="text"
                             value={resolveState.decision}
                             onChange={(e) =>
@@ -750,6 +753,7 @@ function Dashboard() {
                     key={f.id}
                     type="button"
                     onClick={() => setTicketFilter(f.id)}
+                    aria-pressed={ticketFilter === f.id}
                     className={`px-3 py-1.5 rounded-full border-2 text-xs font-semibold transition-all ${
                       ticketFilter === f.id
                         ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100'
@@ -993,6 +997,7 @@ function Dashboard() {
               value={userSearch}
               onChange={(e) => setUserSearch(e.target.value)}
               placeholder="Search by name or email..."
+              aria-label="Search users"
               className="neo-input w-full pl-9 pr-4 py-2 text-sm"
             />
           </div>

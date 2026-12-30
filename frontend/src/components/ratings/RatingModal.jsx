@@ -2,12 +2,17 @@ import { useState } from 'react'
 import { Star, X, LoaderCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../../utils/api'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
 
 function RatingModal({ reservation, counterpart, listingTitle, onClose, onRated }) {
   const [score, setScore] = useState(0)
   const [hovered, setHovered] = useState(0)
   const [comment, setComment] = useState('')
   const [loading, setLoading] = useState(false)
+
+  useEscapeKey(() => {
+    if (!loading) onClose()
+  })
 
   const submit = async (e) => {
     e.preventDefault()
@@ -35,11 +40,16 @@ function RatingModal({ reservation, counterpart, listingTitle, onClose, onRated 
   const label = ['', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'][score] || ''
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="rating-modal-title"
+    >
       <form onSubmit={submit} className="neo-card w-full max-w-md p-5 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">Rate your exchange</h2>
+            <h2 id="rating-modal-title" className="text-lg font-bold text-stone-900 dark:text-stone-100">Rate your exchange</h2>
             <p className="text-sm text-stone-500 dark:text-stone-400">
               How was dealing with <strong>{counterpart}</strong>?
             </p>
@@ -47,7 +57,8 @@ function RatingModal({ reservation, counterpart, listingTitle, onClose, onRated 
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg border-2 border-stone-900 hover:bg-stone-100 dark:border-stone-600 dark:hover:bg-stone-800"
+            disabled={loading}
+            className="p-1.5 rounded-lg border-2 border-stone-900 hover:bg-stone-100 dark:border-stone-600 dark:hover:bg-stone-800 disabled:opacity-50"
             aria-label="Close"
           >
             <X className="h-4 w-4" />
@@ -68,6 +79,7 @@ function RatingModal({ reservation, counterpart, listingTitle, onClose, onRated 
               onMouseLeave={() => setHovered(0)}
               className="p-1"
               aria-label={`${value} star${value > 1 ? 's' : ''}`}
+              aria-pressed={score === value}
             >
               <Star
                 className={`h-8 w-8 transition-colors ${
@@ -78,20 +90,26 @@ function RatingModal({ reservation, counterpart, listingTitle, onClose, onRated 
               />
             </button>
           ))}
-          <span className="ml-2 text-sm font-semibold text-stone-700 dark:text-stone-300">{label}</span>
+          <span className="ml-2 text-sm font-semibold text-stone-700 dark:text-stone-300" aria-live="polite">{label}</span>
         </div>
 
-        <textarea
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-          rows={3}
-          maxLength={500}
-          placeholder="Optional: how did it go? Was the item as described?"
-          className="neo-input w-full px-4 py-2.5 text-sm resize-none"
-        />
+        <div>
+          <label htmlFor="rating-comment" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">
+            Comment (optional)
+          </label>
+          <textarea
+            id="rating-comment"
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            rows={3}
+            maxLength={500}
+            placeholder="Optional: how did it go? Was the item as described?"
+            className="neo-input w-full px-4 py-2.5 text-sm resize-none"
+          />
+        </div>
 
         <div className="flex gap-3">
-          <button type="button" onClick={onClose} className="neo-btn-secondary flex-1 py-2.5 text-sm">
+          <button type="button" onClick={onClose} disabled={loading} className="neo-btn-secondary flex-1 py-2.5 text-sm">
             Cancel
           </button>
           <button type="submit" disabled={loading || !score} className="neo-btn-primary flex-1 py-2.5 text-sm disabled:opacity-50">

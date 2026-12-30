@@ -453,15 +453,17 @@ function Messages() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Type a message..."
+                  aria-label="Type a message"
                   maxLength={2000}
                   className="neo-input flex-1 px-4 py-2 text-sm"
                 />
                 <button
                   type="submit"
                   disabled={sending || !input.trim()}
+                  aria-label="Send message"
                   className="neo-btn-primary px-4 py-2"
                 >
-                  <Send className="h-4 w-4" />
+                  <Send className="h-4 w-4" aria-hidden="true" />
                 </button>
               </form>
             </>

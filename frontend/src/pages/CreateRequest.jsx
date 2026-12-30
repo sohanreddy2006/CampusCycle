@@ -132,6 +132,7 @@ function CreateRequest() {
                 key={type.value}
                 type="button"
                 onClick={() => setFormData((prev) => ({ ...prev, type: type.value }))}
+                aria-pressed={formData.type === type.value}
                 className={`py-2.5 px-4 border-2 rounded-lg font-semibold text-sm transition-all ${
                   formData.type === type.value
                     ? 'bg-primary-600 text-white border-stone-900 shadow-neo-sm dark:bg-primary-500 dark:text-stone-950 dark:border-stone-950'
@@ -144,8 +145,9 @@ function CreateRequest() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Item Name *</label>
+            <label htmlFor="request-title" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Item Name *</label>
             <input
+              id="request-title"
               type="text"
               name="title"
               value={formData.title}
@@ -157,8 +159,9 @@ function CreateRequest() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Description</label>
+            <label htmlFor="request-description" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Description</label>
             <textarea
+              id="request-description"
               name="description"
               value={formData.description}
               onChange={handleChange}
@@ -175,11 +178,12 @@ function CreateRequest() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">
-                <Calendar className="h-4 w-4 inline mr-1" />
+              <label htmlFor="request-needed-by" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">
+                <Calendar className="h-4 w-4 inline mr-1" aria-hidden="true" />
                 Needed By
               </label>
               <input
+                id="request-needed-by"
                 type="date"
                 name="requiredDate"
                 value={formData.requiredDate}
@@ -190,8 +194,9 @@ function CreateRequest() {
 
             {formData.type !== 'buy' && (
               <div>
-                <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Duration</label>
+                <label htmlFor="request-duration" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Duration</label>
                 <input
+                  id="request-duration"
                   type="text"
                   name="duration"
                   value={formData.duration}
@@ -210,8 +215,10 @@ function CreateRequest() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Domain *</label>
+              <label htmlFor="request-domain" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Domain *</label>
               <DomainSelect
+                id="request-domain"
+                ariaLabel="Domain"
                 domains={domains}
                 value={formData.domain}
                 onChange={(val) => handleChange({ target: { name: 'domain', value: val } })}
@@ -220,8 +227,9 @@ function CreateRequest() {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Category</label>
+              <label htmlFor="request-category" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Category</label>
               <select
+                id="request-category"
                 name="category"
                 value={formData.category}
                 onChange={handleChange}
@@ -237,7 +245,7 @@ function CreateRequest() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Tags</label>
+            <label htmlFor="request-tags" className="block text-sm font-semibold text-stone-700 mb-1.5 dark:text-stone-300">Tags</label>
             {formData.tags.length > 0 && (
               <div className="flex flex-wrap gap-2 mb-2">
                 {formData.tags.map((tag) => (
@@ -246,14 +254,15 @@ function CreateRequest() {
                     className="flex items-center gap-1 bg-primary-100 text-primary-900 border border-primary-300 px-3 py-1 rounded-full text-xs font-semibold dark:bg-primary-500/20 dark:text-primary-300"
                   >
                     #{tag}
-                    <button type="button" onClick={() => removeTag(tag)} className="hover:opacity-75">
-                      <X className="h-3 w-3" />
+                    <button type="button" onClick={() => removeTag(tag)} className="hover:opacity-75" aria-label={`Remove tag ${tag}`}>
+                      <X className="h-3 w-3" aria-hidden="true" />
                     </button>
                   </span>
                 ))}
               </div>
             )}
             <input
+              id="request-tags"
               type="text"
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}

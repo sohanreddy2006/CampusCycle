@@ -76,6 +76,12 @@ function Navbar() {
     fetchDomains()
   }, [])
 
+  // Close any open navigation menus after route changes.
+  useEffect(() => {
+    setMobileMenuOpen(false)
+    setOpenMenu(null)
+  }, [location.pathname, location.search])
+
   // Keep the wishlist badge in sync immediately after a toggle anywhere in the app.
   useEffect(() => {
     const onWishlistChanged = (event) => {
@@ -278,6 +284,8 @@ function Navbar() {
                   <button
                     type="button"
                     onClick={() => setOpenMenu(openMenu === 'academics' ? null : 'academics')}
+                    aria-expanded={openMenu === 'academics'}
+                    aria-haspopup="true"
                     className={`flex items-center gap-1 px-3 py-1.5 text-sm font-semibold rounded-lg border-2 transition-all whitespace-nowrap ${
                       openMenu === 'academics'
                         ? 'bg-primary-100 text-primary-900 border-stone-900 shadow-neo-sm dark:bg-primary-500/20 dark:text-primary-300 dark:border-primary-400'
@@ -331,6 +339,8 @@ function Navbar() {
                   <button
                     type="button"
                     onClick={() => setOpenMenu(openMenu === 'non-academics' ? null : 'non-academics')}
+                    aria-expanded={openMenu === 'non-academics'}
+                    aria-haspopup="true"
                     className={`flex items-center gap-1 px-3 py-1.5 text-sm font-semibold rounded-lg border-2 transition-all whitespace-nowrap ${
                       openMenu === 'non-academics'
                         ? 'bg-amber-100 text-stone-900 border-stone-900 shadow-neo-sm dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-400'
@@ -378,8 +388,9 @@ function Navbar() {
           </div>
 
           {/* Right: Actions + User Pill */}
-          <div className="hidden md:flex items-center gap-2.5 flex-shrink-0">
+          <div className="hidden lg:flex items-center gap-2.5 flex-shrink-0">
             <button
+              type="button"
               onClick={toggleTheme}
               className="p-2 rounded-lg border-2 border-stone-900 bg-white/80 text-stone-700 hover:bg-stone-100 dark:border-slate-700 dark:bg-slate-800/85 dark:text-stone-200 dark:hover:bg-slate-700"
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
@@ -394,18 +405,20 @@ function Navbar() {
                   <Link
                     to="/dashboard"
                     title="Moderation Dashboard"
+                    aria-label="Moderation Dashboard"
                     className="relative p-2 rounded-lg border-2 border-transparent hover:border-stone-900 hover:bg-amber-50 text-amber-700 dark:text-amber-300 dark:hover:border-stone-600 dark:hover:bg-stone-800"
                   >
-                    <Shield className="h-5 w-5" />
+                    <Shield className="h-5 w-5" aria-hidden="true" />
                   </Link>
                 )}
 
                 <Link
                   to="/notifications"
                   title="Notifications"
+                  aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
                   className="relative p-2 rounded-lg border-2 border-transparent hover:border-stone-900 hover:bg-stone-100 text-stone-700 dark:text-stone-200 dark:hover:border-stone-600 dark:hover:bg-stone-800"
                 >
-                  <Bell className="h-5 w-5" />
+                  <Bell className="h-5 w-5" aria-hidden="true" />
                   {unreadCount > 0 && (
                     <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 bg-red-500 border border-stone-900 rounded-full text-[11px] font-bold text-white flex items-center justify-center">
                       {unreadCount > 9 ? '9+' : unreadCount}
@@ -416,9 +429,10 @@ function Navbar() {
                 <Link
                   to="/messages"
                   title="Messages"
+                  aria-label={msgUnread > 0 ? `Messages (${msgUnread} unread)` : 'Messages'}
                   className="relative p-2 rounded-lg border-2 border-transparent hover:border-stone-900 hover:bg-stone-100 text-stone-700 dark:text-stone-200 dark:hover:border-stone-600 dark:hover:bg-stone-800"
                 >
-                  <MessageCircle className="h-5 w-5" />
+                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
                   {msgUnread > 0 && (
                     <span className="absolute -top-1 -right-1 h-4 min-w-4 px-1 bg-red-500 border border-stone-900 rounded-full text-[11px] font-bold text-white flex items-center justify-center">
                       {msgUnread > 9 ? '9+' : msgUnread}
@@ -429,17 +443,19 @@ function Navbar() {
                 <Link
                   to="/transactions"
                   title="Transactions"
+                  aria-label="Transactions"
                   className="relative p-2 rounded-lg border-2 border-transparent hover:border-stone-900 hover:bg-stone-100 text-stone-700 dark:text-stone-200 dark:hover:border-stone-600 dark:hover:bg-stone-800"
                 >
-                  <ArrowLeftRight className="h-5 w-5" />
+                  <ArrowLeftRight className="h-5 w-5" aria-hidden="true" />
                 </Link>
 
                 <Link
                   to="/support"
                   title="Help & Support"
+                  aria-label="Help and Support"
                   className="relative p-2 rounded-lg border-2 border-transparent hover:border-stone-900 hover:bg-stone-100 text-stone-700 dark:text-stone-200 dark:hover:border-stone-600 dark:hover:bg-stone-800"
                 >
-                  <LifeBuoy className="h-5 w-5" />
+                  <LifeBuoy className="h-5 w-5" aria-hidden="true" />
                 </Link>
 
                 <Link to="/create-listing" className="neo-btn-primary px-3.5 py-1.5 text-sm flex-shrink-0">
@@ -453,7 +469,9 @@ function Navbar() {
                     type="button"
                     onClick={() => setOpenMenu(openMenu === 'profile' ? null : 'profile')}
                     className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border-2 border-stone-900 bg-white/85 shadow-neo-sm hover:bg-stone-100 transition-all dark:bg-slate-800/85 dark:border-slate-700 dark:hover:bg-slate-700"
-                    aria-label="Open account menu"
+                    aria-label="Account menu"
+                    aria-expanded={openMenu === 'profile'}
+                    aria-haspopup="true"
                   >
                     <div className="w-7 h-7 rounded-full bg-primary-100 border border-stone-900 flex items-center justify-center overflow-hidden flex-shrink-0 dark:bg-primary-500/20 dark:border-stone-500">
                       {user.avatar ? (
@@ -576,18 +594,24 @@ function Navbar() {
           </div>
 
           <button
-            className="md:hidden p-2 rounded-lg border-2 border-stone-900 text-stone-800 dark:border-stone-600 dark:text-stone-200"
+            type="button"
+            className="lg:hidden p-2 rounded-lg border-2 border-stone-900 text-stone-800 dark:border-stone-600 dark:text-stone-200"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle menu"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
           >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t-2 border-stone-900 bg-white dark:bg-stone-900 dark:border-stone-700">
+        <div
+          id="mobile-nav-drawer"
+          className="lg:hidden border-t-2 border-stone-900 bg-white dark:bg-stone-900 dark:border-stone-700 max-h-[calc(100vh-4rem)] overflow-y-auto"
+        >
           <div className="px-4 py-3 space-y-3">
             {user && (
               <div className="p-3 rounded-xl bg-stone-100 border-2 border-stone-900 flex items-center gap-3 dark:bg-stone-800 dark:border-stone-600">
@@ -638,6 +662,7 @@ function Navbar() {
                 Requests
               </Link>
               <button
+                type="button"
                 onClick={toggleTheme}
                 className="block w-full text-left px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 rounded-lg dark:text-stone-200 dark:hover:bg-stone-800"
               >
@@ -706,6 +731,7 @@ function Navbar() {
                   Profile
                 </Link>
                 <button
+                  type="button"
                   onClick={() => {
                     setMobileMenuOpen(false)
                     logout()

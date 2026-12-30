@@ -2,6 +2,7 @@ import { useState, useRef } from 'react'
 import { X, Camera, LoaderCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../../utils/api'
+import { useEscapeKey } from '../../hooks/useEscapeKey'
 import {
   IMAGE_ACCEPT,
   validateImageFile,
@@ -19,6 +20,10 @@ function ProfileEdit({ user, onClose, onUpdate }) {
   const [loading, setLoading] = useState(false)
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
   const avatarInputRef = useRef(null)
+
+  useEscapeKey(() => {
+    if (!loading && !uploadingAvatar) onClose()
+  })
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -66,13 +71,21 @@ function ProfileEdit({ user, onClose, onUpdate }) {
   }
 
   return (
-    <div className="fixed inset-0 bg-stone-950/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div
+      className="fixed inset-0 bg-stone-950/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="profile-edit-title"
+    >
       <div className="neo-card w-full max-w-md max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-4 border-b-2 border-stone-900 dark:border-stone-700">
-          <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">Edit Profile</h2>
+          <h2 id="profile-edit-title" className="text-lg font-bold text-stone-900 dark:text-stone-100">Edit Profile</h2>
           <button
+            type="button"
             onClick={onClose}
-            className="p-1.5 hover:bg-stone-100 rounded-lg text-stone-600 dark:text-stone-400 dark:hover:bg-stone-800"
+            disabled={loading || uploadingAvatar}
+            className="p-1.5 hover:bg-stone-100 rounded-lg text-stone-600 dark:text-stone-400 dark:hover:bg-stone-800 disabled:opacity-50"
+            aria-label="Close"
           >
             <X className="h-5 w-5" />
           </button>
@@ -113,8 +126,9 @@ function ProfileEdit({ user, onClose, onUpdate }) {
           </p>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1 dark:text-stone-300">Name</label>
+            <label htmlFor="profile-name" className="block text-sm font-semibold text-stone-700 mb-1 dark:text-stone-300">Name</label>
             <input
+              id="profile-name"
               type="text"
               name="name"
               value={formData.name}
@@ -125,8 +139,9 @@ function ProfileEdit({ user, onClose, onUpdate }) {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1 dark:text-stone-300">Bio</label>
+            <label htmlFor="profile-bio" className="block text-sm font-semibold text-stone-700 mb-1 dark:text-stone-300">Bio</label>
             <textarea
+              id="profile-bio"
               name="bio"
               value={formData.bio}
               onChange={handleChange}
@@ -139,8 +154,9 @@ function ProfileEdit({ user, onClose, onUpdate }) {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-stone-700 mb-1 dark:text-stone-300">Phone</label>
+            <label htmlFor="profile-phone" className="block text-sm font-semibold text-stone-700 mb-1 dark:text-stone-300">Phone</label>
             <input
+              id="profile-phone"
               type="tel"
               name="phone"
               value={formData.phone}
@@ -151,7 +167,7 @@ function ProfileEdit({ user, onClose, onUpdate }) {
           </div>
 
           <div className="flex gap-3 pt-2">
-            <button type="button" onClick={onClose} className="neo-btn-secondary flex-1 px-4 py-2 text-sm">
+            <button type="button" onClick={onClose} disabled={loading} className="neo-btn-secondary flex-1 px-4 py-2 text-sm">
               Cancel
             </button>
             <button type="submit" disabled={loading || uploadingAvatar} className="neo-btn-primary flex-1 px-4 py-2 text-sm">

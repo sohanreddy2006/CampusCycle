@@ -28,6 +28,8 @@ import { formatDate, formatRupees, getStatusColor, getTypeColor } from '../utils
 import TagFollowButton from '../components/tags/TagFollowButton'
 import ConfirmModal from '../components/modals/ConfirmModal'
 import ReportModal from '../components/modals/ReportModal'
+import ErrorState from '../components/common/ErrorState'
+import { useEscapeKey } from '../hooks/useEscapeKey'
 
 function ListingDetail() {
   const { id } = useParams()
@@ -36,6 +38,7 @@ function ListingDetail() {
   const [listing, setListing] = useState(null)
   const [relatedListings, setRelatedListings] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(null)
   const [currentPhoto, setCurrentPhoto] = useState(0)
   const [descExpanded, setDescExpanded] = useState(false)
   const [lightboxOpen, setLightboxOpen] = useState(false)
@@ -44,6 +47,8 @@ function ListingDetail() {
   const [deleteLoading, setDeleteLoading] = useState(false)
   const [confirmState, setConfirmState] = useState(null) // 'delete' | 'cancel_reservation' | null
   const [reportOpen, setReportOpen] = useState(false)
+
+  useEscapeKey(() => setLightboxOpen(false), lightboxOpen)
 
   useEffect(() => {
     setCurrentPhoto(0)
@@ -54,6 +59,7 @@ function ListingDetail() {
 
   const fetchListing = async () => {
     setLoading(true)
+    setLoadError(null)
     try {
       const res = await api.get(`/listings/${id}`)
       const data = res.data
@@ -73,8 +79,13 @@ function ListingDetail() {
         }
       }
     } catch (error) {
-      toast.error('Listing not found')
-      navigate('/')
+      const status = error.response?.status
+      setListing(null)
+      setLoadError(
+        status === 404
+          ? 'This listing may have been removed or is no longer available.'
+          : 'Could not load this listing. Check your connection and try again.'
+      )
     } finally {
       setLoading(false)
     }
@@ -165,7 +176,22 @@ function ListingDetail() {
     )
   }
 
-  if (!listing) return null
+  if (!listing) {
+    return (
+      <div className="max-w-xl mx-auto py-16 px-4 space-y-4">
+        <ErrorState
+          title="Listing unavailable"
+          message={loadError || 'This listing could not be loaded.'}
+          onRetry={fetchListing}
+        />
+        <div className="text-center">
+          <Link to="/browse" className="text-sm font-semibold text-primary-600 hover:underline dark:text-primary-400">
+            Browse other listings
+          </Link>
+        </div>
+      </div>
+    )
+  }
 
   const isOwner = user && listing.owner?._id === user._id
   const isReservedByUser =
@@ -245,16 +271,20 @@ function ListingDetail() {
                 {listing.photos.length > 1 && (
                   <>
                     <button
+                      type="button"
                       onClick={() => setCurrentPhoto((prev) => (prev > 0 ? prev - 1 : listing.photos.length - 1))}
+                      aria-label="Previous photo"
                       className="absolute left-3 top-1/2 -translate-y-1/2 p-1.5 bg-white/90 border-2 border-stone-900 rounded-full hover:bg-white dark:bg-slate-800/90 dark:border-slate-600"
                     >
-                      <ChevronLeft className="h-4 w-4" />
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => setCurrentPhoto((prev) => (prev < listing.photos.length - 1 ? prev + 1 : 0))}
+                      aria-label="Next photo"
                       className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 bg-white/90 border-2 border-stone-900 rounded-full hover:bg-white dark:bg-slate-800/90 dark:border-slate-600"
                     >
-                      <ChevronRight className="h-4 w-4" />
+                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </>
                 )}
@@ -271,7 +301,10 @@ function ListingDetail() {
               {listing.photos.map((photo, i) => (
                 <button
                   key={i}
+                  type="button"
                   onClick={() => setCurrentPhoto(i)}
+                  aria-label={`View photo ${i + 1} of ${listing.photos.length}`}
+                  aria-current={i === currentPhoto ? 'true' : undefined}
                   className={`w-14 h-14 rounded-lg overflow-hidden flex-shrink-0 border-2 transition-all ${
                     i === currentPhoto
                       ? 'border-primary-600 shadow-neo-sm dark:border-primary-400'
@@ -302,7 +335,9 @@ function ListingDetail() {
 
             {user && !isOwner && (
               <button
+                type="button"
                 onClick={handleWishlist}
+                aria-pressed={wishlist}
                 className={`p-2 rounded-lg border-2 transition-all ${
                   wishlist
                     ? 'bg-red-50 border-stone-900 text-red-600 shadow-neo-sm dark:bg-red-900/30 dark:border-red-500 dark:text-red-400'
@@ -418,7 +453,7 @@ function ListingDetail() {
           {!isOwner && user && (
             <div className={`grid gap-2.5 ${listing.status === 'available' && listing.type !== 'donate' ? 'grid-cols-2' : 'grid-cols-1'}`}>
               {listing.status === 'available' && listing.type !== 'donate' && (
-                <button onClick={handleReserve} className="neo-btn-primary py-2.5 px-3 text-sm">
+                <button type="button" onClick={handleReserve} className="neo-btn-primary py-2.5 px-3 text-sm">
                   <Clock className="h-4 w-4" />
                   Reserve (3 Days)
                 </button>
@@ -474,6 +509,7 @@ function ListingDetail() {
               )}
               {isReservedByUser && (
                 <button
+                  type="button"
                   onClick={() => setConfirmState('cancel_reservation')}
                   disabled={cancelLoading}
                   className="w-full flex items-center justify-center gap-2 py-2 px-4 bg-red-100 border-2 border-stone-900 text-red-800 rounded-lg text-sm font-semibold hover:bg-red-200 disabled:opacity-50 dark:bg-red-900/40 dark:border-red-500/50 dark:text-red-300"
@@ -497,20 +533,23 @@ function ListingDetail() {
                 {listing.status === 'available' && (
                   <>
                     <button
+                      type="button"
                       onClick={() => handleStatusChange('sold')}
                       className="neo-btn-primary px-3 py-2 text-sm"
                     >
                       Mark as Sold
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleStatusChange('reserved')}
-                      className="px-3 py-2 bg-amber-400 text-stone-900 border-2 border-stone-900 shadow-neo-sm rounded-lg text-sm font-semibold hover:bg-amber-300"
+                      className="px-3 py-2 bg-amber-400 text-stone-900 border-2 border-stone-900 shadow-neo-sm rounded-lg text-sm font-semibold hover:bg-amber-300 dark:bg-amber-400/90 dark:text-stone-950 dark:border-amber-300"
                     >
                       Mark as Reserved
                     </button>
                   </>
                 )}
                 <button
+                  type="button"
                   onClick={() => setConfirmState('delete')}
                   className="flex items-center gap-2 px-3 py-2 bg-red-600 text-white border-2 border-stone-900 shadow-neo-sm rounded-lg text-sm font-semibold hover:bg-red-700"
                 >
@@ -623,14 +662,17 @@ function ListingDetail() {
         <div
           className="fixed inset-0 z-50 bg-stone-950/85 backdrop-blur-sm flex items-center justify-center p-4"
           onClick={() => setLightboxOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Photo ${currentPhoto + 1} of ${listing.photos.length}: ${listing.title}`}
         >
           <button
             type="button"
             onClick={() => setLightboxOpen(false)}
-            className="absolute top-4 right-4 p-2 rounded-lg bg-white border-2 border-stone-900 text-stone-900"
-            aria-label="Close zoom"
+            className="absolute top-4 right-4 p-2 rounded-lg bg-white border-2 border-stone-900 text-stone-900 dark:bg-slate-800 dark:border-slate-600 dark:text-stone-100"
+            aria-label="Close photo viewer"
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
           <img
             src={listing.photos[currentPhoto]}

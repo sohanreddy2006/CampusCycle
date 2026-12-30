@@ -12,10 +12,7 @@ function RequestCard({ request }) {
   }
 
   return (
-    <Link
-      to={`/request/${request._id}`}
-      className="neo-card-interactive p-5 flex flex-col"
-    >
+    <article className="neo-card-interactive p-5 flex flex-col relative">
       <div className="flex items-start justify-between mb-3">
         <div className="flex flex-wrap gap-1.5">
           <span className={`px-2.5 py-0.5 text-xs font-bold rounded-full ${getTypeColor(request.type)}`}>
@@ -27,7 +24,14 @@ function RequestCard({ request }) {
         </div>
       </div>
 
-      <h3 className="font-display font-bold text-stone-900 mb-2 dark:text-stone-100">{request.title}</h3>
+      <h3 className="font-display font-bold text-stone-900 mb-2 dark:text-stone-100">
+        <Link
+          to={`/request/${request._id}`}
+          className="after:absolute after:inset-0 after:content-['']"
+        >
+          {request.title}
+        </Link>
+      </h3>
 
       {request.description && (
         <p className="text-sm text-stone-600 line-clamp-2 mb-3 dark:text-stone-400">{request.description}</p>
@@ -54,7 +58,7 @@ function RequestCard({ request }) {
               key={i}
               type="button"
               onClick={(e) => handleTagClick(e, tag)}
-              className="text-xs font-semibold text-primary-800 bg-primary-100 border border-primary-300 px-2 py-0.5 rounded-full hover:bg-primary-200 dark:bg-primary-500/20 dark:text-primary-300 dark:border-primary-500/40"
+              className="relative z-10 text-xs font-semibold text-primary-800 bg-primary-100 border border-primary-300 px-2 py-0.5 rounded-full hover:bg-primary-200 dark:bg-primary-500/20 dark:text-primary-300 dark:border-primary-500/40"
             >
               #{tag}
             </button>
@@ -83,7 +87,7 @@ function RequestCard({ request }) {
           {formatDate(request.createdAt)}
         </span>
       </div>
-    </Link>
+    </article>
   )
 }
 

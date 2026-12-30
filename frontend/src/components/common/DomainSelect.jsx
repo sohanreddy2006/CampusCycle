@@ -10,7 +10,7 @@ function getDomainIcon(name = '') {
   return Layers
 }
 
-function DomainSelect({ domains = [], value = '', onChange, placeholder = 'Select domain', required = false }) {
+function DomainSelect({ domains = [], value = '', onChange, placeholder = 'Select domain', required = false, id, ariaLabel }) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef(null)
 
@@ -43,10 +43,12 @@ function DomainSelect({ domains = [], value = '', onChange, placeholder = 'Selec
     <div ref={containerRef} className="relative">
       <button
         type="button"
+        id={id}
         onClick={() => setOpen((prev) => !prev)}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-required={required}
+        aria-label={ariaLabel || placeholder}
         className="neo-input w-full px-3.5 py-2 text-sm flex items-center justify-between gap-2 text-left"
       >
         <span className="flex items-center gap-2 min-w-0">
